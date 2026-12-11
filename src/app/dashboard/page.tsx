@@ -84,7 +84,7 @@ export default async function DashboardPage() {
     <section
       aria-labelledby="steps"
       className={cn(
-        "flex min-w-0 flex-col gap-3.5 rounded-md bg-card p-5 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border",
+        "flex min-w-0 flex-col gap-3.5 rounded-md bg-card p-5 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border",
         isNew ? "w-full md:p-6" : "flex-[1_1_280px]",
       )}
     >
@@ -153,7 +153,7 @@ export default async function DashboardPage() {
       {next && nextStatus ? (
         <section
           aria-labelledby="next-session"
-          className="flex flex-wrap items-center gap-5 rounded-md bg-card p-5 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border md:p-6"
+          className="flex flex-wrap items-center gap-5 rounded-md bg-card p-5 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border md:p-6"
         >
           <span aria-hidden className="hidden size-20 place-items-center rounded-md border border-dashed text-muted-foreground sm:grid">
             <QrCodeIcon width={36} height={36} />
@@ -163,7 +163,7 @@ export default async function DashboardPage() {
               <span
                 className={cn(
                   "inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-medium text-foreground",
-                  nextStatus === "live" && "border-transparent bg-primary text-primary-foreground",
+                  nextStatus === "live" && "border-transparent bg-live text-live-foreground",
                   nextStatus === "paused" && "border-transparent bg-standby text-standby-foreground",
                 )}
               >

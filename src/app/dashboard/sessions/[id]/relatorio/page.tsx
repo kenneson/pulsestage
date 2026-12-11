@@ -92,7 +92,7 @@ export default async function SessionReportPage({ params }: { params: Promise<{ 
         </div>
       </div>
 
-      <article className="mx-auto flex w-full max-w-[210mm] flex-col gap-7 rounded-md bg-card p-8 text-sm text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border max-sm:gap-6 max-sm:p-5 sm:p-12 print:max-w-none print:rounded-none print:border-0! print:p-0 print:shadow-none">
+      <article className="mx-auto flex w-full max-w-[210mm] flex-col gap-7 rounded-md bg-card p-8 text-sm text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border max-sm:gap-6 max-sm:p-5 sm:p-12 print:max-w-none print:rounded-none print:border-0! print:p-0 print:shadow-none">
         <header className="flex flex-col gap-2 border-b-2 border-foreground pb-4">
           <p className="flex items-center gap-2 font-semibold">
             <span aria-hidden className="grid size-6 place-items-center rounded bg-primary text-primary-foreground">

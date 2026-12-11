@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 const CARD =
-  "flex flex-col gap-4 rounded-md bg-card p-5 text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border max-md:p-4";
+  "flex flex-col gap-4 rounded-md bg-card p-5 text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border max-md:p-4";
 
 export default async function SessionTemplatesPage() {
   const profile = await getSpeakerProfile();

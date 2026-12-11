@@ -12,7 +12,7 @@ export const contentType = "image/png";
 export const alt = "PulseStage";
 
 // Cores fixas da identidade (azul-marinho, azul acadêmico e amarelo marca-texto).
-const PAINEL = "#141a16";
+const PAINEL = "#0d0e11";
 const SINAL = "#f7d22a";
 
 export default async function OpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
@@ -50,7 +50,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>{name}</div>
-          {profile?.headline ? <div style={{ fontSize: 34, color: "#b2b9b5", lineHeight: 1.3 }}>{profile.headline}</div> : null}
+          {profile?.headline ? <div style={{ fontSize: 34, color: "#a1a5ab", lineHeight: 1.3 }}>{profile.headline}</div> : null}
           {profile && profile.topics.length > 0 ? (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               {profile.topics.slice(0, 4).map((topic) => (

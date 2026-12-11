@@ -26,7 +26,7 @@ export function DisclosureCard({
       id={id}
       open={defaultOpen || undefined}
       className={cn(
-        "group rounded-md bg-card text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border",
+        "group rounded-md bg-card text-card-foreground shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border",
         className,
       )}
     >

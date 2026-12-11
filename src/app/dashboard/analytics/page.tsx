@@ -91,7 +91,7 @@ export default async function EvolutionPage() {
           </Card>
 
           {/* Celular: um cartão por sessão no lugar da tabela larga. */}
-          <ul className="flex flex-col divide-y rounded-md bg-card shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] md:hidden dark:border">
+          <ul className="flex flex-col divide-y rounded-md bg-card shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] md:hidden dark:border">
             {[...history].reverse().map((h) => (
               <li key={h.sessionId} className="flex flex-col gap-3 px-4 py-4">
                 <div className="flex flex-col gap-0.5">

@@ -76,7 +76,7 @@ export default async function SpeakerProfilePage({ params }: Props) {
   return (
     <PublicShell>
       <div className="mx-auto flex w-full max-w-4xl flex-col gap-8 px-4 py-8 md:px-6 md:py-12">
-        <section className="flex flex-col gap-6 rounded-md bg-card p-6 max-sm:gap-5 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--foreground)_35%,transparent)] dark:border sm:flex-row sm:items-start sm:p-8">
+        <section className="flex flex-col gap-6 rounded-md bg-card p-6 max-sm:gap-5 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--shadow-ink)_35%,transparent)] dark:border sm:flex-row sm:items-start sm:p-8">
           <Avatar src={profile.avatarUrl} name={profile.name} email={profile.name} size={112} />
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <div>
@@ -229,7 +229,7 @@ export default async function SpeakerProfilePage({ params }: Props) {
         ) : null}
 
         {profile.contactEnabled ? (
-          <section id="convite" aria-labelledby="convite-titulo" className="flex scroll-mt-6 flex-col gap-4 rounded-md bg-card p-6 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--foreground)_35%,transparent)] dark:border sm:p-8">
+          <section id="convite" aria-labelledby="convite-titulo" className="flex scroll-mt-6 flex-col gap-4 rounded-md bg-card p-6 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--shadow-ink)_35%,transparent)] dark:border sm:p-8">
             <div>
               <h2 id="convite-titulo" className="font-display text-xl font-bold">
                 {t("inviteTitle")}

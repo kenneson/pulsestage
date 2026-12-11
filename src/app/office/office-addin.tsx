@@ -126,7 +126,7 @@ export function OfficeAddin({ initialSessionId }: { initialSessionId: string | n
 
   if (sessionId) {
     return (
-      <div className="group relative h-dvh w-full overflow-hidden bg-[#141a16]">
+      <div className="group relative h-dvh w-full overflow-hidden bg-[#0d0e11]">
         <iframe
           src={`/session/${sessionId}/display`}
           title={t("frameTitle")}

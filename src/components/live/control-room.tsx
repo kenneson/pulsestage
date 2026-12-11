@@ -507,7 +507,7 @@ export function ControlRoom({
                     className={cn(
                       "flex shrink-0 flex-wrap items-center gap-2",
                       mobileDeckBar
-                        ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:gap-x-3 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-2 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_24px_-16px_color-mix(in_oklch,var(--foreground)_30%,transparent)] max-md:backdrop-blur"
+                        ? "max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:gap-x-3 max-md:border-t max-md:bg-background/95 max-md:px-4 max-md:pt-2 max-md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] max-md:shadow-[0_-8px_24px_-16px_color-mix(in_oklch,var(--shadow-ink)_30%,transparent)] max-md:backdrop-blur"
                         : "max-md:hidden",
                     )}
                   >

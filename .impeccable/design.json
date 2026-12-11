@@ -456,122 +456,137 @@
       },
       "background-dark": {
         "role": "neutral",
-        "displayName": "Painel de estação",
-        "canonical": "oklch(0.21 0.012 160)",
+        "displayName": "Grafite",
+        "canonical": "oklch(0.165 0.006 265)",
         "tonalRamp": [
-          "oklch(0.15 0.005 160.0)",
-          "oklch(0.26 0.01 160.0)",
-          "oklch(0.37 0.012 160.0)",
-          "oklch(0.48 0.012 160.0)",
-          "oklch(0.6 0.012 160.0)",
-          "oklch(0.72 0.012 160.0)",
-          "oklch(0.84 0.01 160.0)",
-          "oklch(0.95 0.005 160.0)"
+          "oklch(0.15 0.004 265.0)",
+          "oklch(0.26 0.005 265.0)",
+          "oklch(0.37 0.006 265.0)",
+          "oklch(0.48 0.006 265.0)",
+          "oklch(0.6 0.006 265.0)",
+          "oklch(0.72 0.006 265.0)",
+          "oklch(0.84 0.005 265.0)",
+          "oklch(0.95 0.004 265.0)"
         ]
       },
       "foreground-dark": {
         "role": "neutral",
-        "displayName": "Texto aceso",
-        "canonical": "oklch(0.97 0.004 160)",
+        "displayName": "Texto claro",
+        "canonical": "oklch(0.97 0.003 265)",
         "tonalRamp": [
-          "oklch(0.15 0.002 160.0)",
-          "oklch(0.26 0.003 160.0)",
-          "oklch(0.37 0.004 160.0)",
-          "oklch(0.48 0.004 160.0)",
-          "oklch(0.6 0.004 160.0)",
-          "oklch(0.72 0.004 160.0)",
-          "oklch(0.84 0.003 160.0)",
-          "oklch(0.95 0.002 160.0)"
+          "oklch(0.15 0.002 265.0)",
+          "oklch(0.26 0.003 265.0)",
+          "oklch(0.37 0.003 265.0)",
+          "oklch(0.48 0.003 265.0)",
+          "oklch(0.6 0.003 265.0)",
+          "oklch(0.72 0.003 265.0)",
+          "oklch(0.84 0.003 265.0)",
+          "oklch(0.95 0.002 265.0)"
         ]
       },
       "card-dark": {
         "role": "neutral",
-        "displayName": "Cartão do painel",
-        "canonical": "oklch(0.255 0.014 160)",
+        "displayName": "Cartão grafite",
+        "canonical": "oklch(0.205 0.007 265)",
         "tonalRamp": [
-          "oklch(0.15 0.006 160.0)",
-          "oklch(0.26 0.011 160.0)",
-          "oklch(0.37 0.014 160.0)",
-          "oklch(0.48 0.014 160.0)",
-          "oklch(0.6 0.014 160.0)",
-          "oklch(0.72 0.014 160.0)",
-          "oklch(0.84 0.011 160.0)",
-          "oklch(0.95 0.006 160.0)"
+          "oklch(0.15 0.005 265.0)",
+          "oklch(0.26 0.006 265.0)",
+          "oklch(0.37 0.007 265.0)",
+          "oklch(0.48 0.007 265.0)",
+          "oklch(0.6 0.007 265.0)",
+          "oklch(0.72 0.007 265.0)",
+          "oklch(0.84 0.006 265.0)",
+          "oklch(0.95 0.005 265.0)"
         ]
       },
       "muted-dark": {
         "role": "neutral",
-        "displayName": "Cinza do painel",
-        "canonical": "oklch(0.29 0.015 160)",
+        "displayName": "Cinza grafite",
+        "canonical": "oklch(0.245 0.008 265)",
         "tonalRamp": [
-          "oklch(0.15 0.007 160.0)",
-          "oklch(0.26 0.012 160.0)",
-          "oklch(0.37 0.015 160.0)",
-          "oklch(0.48 0.015 160.0)",
-          "oklch(0.6 0.015 160.0)",
-          "oklch(0.72 0.015 160.0)",
-          "oklch(0.84 0.012 160.0)",
-          "oklch(0.95 0.007 160.0)"
+          "oklch(0.15 0.006 265.0)",
+          "oklch(0.26 0.007 265.0)",
+          "oklch(0.37 0.008 265.0)",
+          "oklch(0.48 0.008 265.0)",
+          "oklch(0.6 0.008 265.0)",
+          "oklch(0.72 0.008 265.0)",
+          "oklch(0.84 0.007 265.0)",
+          "oklch(0.95 0.006 265.0)"
         ]
       },
       "muted-foreground-dark": {
         "role": "neutral",
-        "displayName": "Legenda do painel",
-        "canonical": "oklch(0.78 0.01 160)",
+        "displayName": "Legenda grafite",
+        "canonical": "oklch(0.72 0.01 265)",
         "tonalRamp": [
-          "oklch(0.15 0.005 160.0)",
-          "oklch(0.26 0.008 160.0)",
-          "oklch(0.37 0.01 160.0)",
-          "oklch(0.48 0.01 160.0)",
-          "oklch(0.6 0.01 160.0)",
-          "oklch(0.72 0.01 160.0)",
-          "oklch(0.84 0.008 160.0)",
-          "oklch(0.95 0.005 160.0)"
+          "oklch(0.15 0.007 265.0)",
+          "oklch(0.26 0.008 265.0)",
+          "oklch(0.37 0.01 265.0)",
+          "oklch(0.48 0.01 265.0)",
+          "oklch(0.6 0.01 265.0)",
+          "oklch(0.72 0.01 265.0)",
+          "oklch(0.84 0.008 265.0)",
+          "oklch(0.95 0.007 265.0)"
         ]
       },
       "primary-dark": {
         "role": "neutral",
-        "displayName": "Verde aceso",
-        "canonical": "oklch(0.74 0.17 150)",
+        "displayName": "Branco de ação",
+        "canonical": "oklch(0.97 0.003 265)",
         "tonalRamp": [
-          "oklch(0.15 0.077 150.0)",
-          "oklch(0.26 0.136 150.0)",
-          "oklch(0.37 0.17 150.0)",
-          "oklch(0.48 0.17 150.0)",
-          "oklch(0.6 0.17 150.0)",
-          "oklch(0.72 0.17 150.0)",
-          "oklch(0.84 0.136 150.0)",
-          "oklch(0.95 0.077 150.0)"
+          "oklch(0.15 0.002 265.0)",
+          "oklch(0.26 0.003 265.0)",
+          "oklch(0.37 0.003 265.0)",
+          "oklch(0.48 0.003 265.0)",
+          "oklch(0.6 0.003 265.0)",
+          "oklch(0.72 0.003 265.0)",
+          "oklch(0.84 0.003 265.0)",
+          "oklch(0.95 0.002 265.0)"
         ]
       },
       "primary-foreground-dark": {
         "role": "neutral",
-        "displayName": "Tinta sobre verde aceso",
-        "canonical": "oklch(0.2 0.02 155)",
+        "displayName": "Tinta sobre branco",
+        "canonical": "oklch(0.18 0.006 265)",
         "tonalRamp": [
-          "oklch(0.15 0.009 155.0)",
-          "oklch(0.26 0.016 155.0)",
-          "oklch(0.37 0.02 155.0)",
-          "oklch(0.48 0.02 155.0)",
-          "oklch(0.6 0.02 155.0)",
-          "oklch(0.72 0.02 155.0)",
-          "oklch(0.84 0.016 155.0)",
-          "oklch(0.95 0.009 155.0)"
+          "oklch(0.15 0.004 265.0)",
+          "oklch(0.26 0.005 265.0)",
+          "oklch(0.37 0.006 265.0)",
+          "oklch(0.48 0.006 265.0)",
+          "oklch(0.6 0.006 265.0)",
+          "oklch(0.72 0.006 265.0)",
+          "oklch(0.84 0.005 265.0)",
+          "oklch(0.95 0.004 265.0)"
         ]
       },
       "placa-dark": {
         "role": "neutral",
-        "displayName": "Placa no escuro",
-        "canonical": "oklch(0.42 0.12 152)",
+        "displayName": "Placa grafite",
+        "canonical": "oklch(0.235 0.008 265)",
         "tonalRamp": [
-          "oklch(0.15 0.054 152.0)",
-          "oklch(0.26 0.096 152.0)",
-          "oklch(0.37 0.12 152.0)",
-          "oklch(0.48 0.12 152.0)",
-          "oklch(0.6 0.12 152.0)",
-          "oklch(0.72 0.12 152.0)",
-          "oklch(0.84 0.096 152.0)",
-          "oklch(0.95 0.054 152.0)"
+          "oklch(0.15 0.006 265.0)",
+          "oklch(0.26 0.007 265.0)",
+          "oklch(0.37 0.008 265.0)",
+          "oklch(0.48 0.008 265.0)",
+          "oklch(0.6 0.008 265.0)",
+          "oklch(0.72 0.008 265.0)",
+          "oklch(0.84 0.007 265.0)",
+          "oklch(0.95 0.006 265.0)"
+        ]
+      },
+      "live-dark": {
+        "role": "neutral",
+        "displayName": "Verde ao vivo",
+        "canonical": "oklch(0.74 0.15 158)",
+        "tonalRamp": [
+          "oklch(0.15 0.106 158.0)",
+          "oklch(0.26 0.125 158.0)",
+          "oklch(0.37 0.145 158.0)",
+          "oklch(0.48 0.15 158.0)",
+          "oklch(0.6 0.15 158.0)",
+          "oklch(0.72 0.146 158.0)",
+          "oklch(0.84 0.125 158.0)",
+          "oklch(0.95 0.106 158.0)"
         ]
       }
     },
@@ -696,7 +711,7 @@
   ],
   "narrative": {
     "northStar": "Placa de sinalização",
-    "overview": "A interface diz para onde ir em um segundo, como a placa verde de orientação na estrada ou a sinalização de um campus e de uma estação de metrô. Quem chega à landing vê uma placa: a manchete é o destino e as duas saídas são ações reais (criar a sessão em frente, entrar com o código à direita). Dentro do produto, a mesma clareza: um verde que só aparece onde há ação, tinta preta de sinalização sobre branco de placa, linhas de metrô para os caminhos em etapas.\n\nO mundo é um sistema de comunicação pública, não um enfeite: setas de placa só quando apontam um destino, linhas só quando ligam estações reais (etapas da sessão, paradas do \"Como funciona\", tipos de pergunta), placa verde só onde mora a ação principal. O resto fica em silêncio. Rejeita o SaaS genérico (azul, cards brancos iguais, gradiente), o infantil, o corporativo frio e a página carregada.\n\nO telão é o painel de informações da estação: quase preto, verde e amarelo acesos, legível do fundo da sala. O código de entrada aparece numa placa verde.",
+    "overview": "A interface diz para onde ir em um segundo, como a placa verde de orientação na estrada ou a sinalização de um campus e de uma estação de metrô. Quem chega à landing vê uma placa: a manchete é o destino e as duas saídas são ações reais (criar a sessão em frente, entrar com o código à direita). Dentro do produto, a mesma clareza: um verde que só aparece onde há ação, tinta preta de sinalização sobre branco de placa, linhas de metrô para os caminhos em etapas.\n\nO mundo é um sistema de comunicação pública, não um enfeite: setas de placa só quando apontam um destino, linhas só quando ligam estações reais (etapas da sessão, paradas do \"Como funciona\", tipos de pergunta), placa verde só onde mora a ação principal. O resto fica em silêncio. Rejeita o SaaS genérico (azul, cards brancos iguais, gradiente), o infantil, o corporativo frio e a página carregada.\n\nNo escuro (e no telão) o sistema vira grafite neutro, com cara de produto premium: fundo quase preto sem matiz verde, cartões um degrau acima, bordas de 10% de branco e ação em branco. O verde sai de cena e fica só no que está ao vivo (token `live`); o amarelo continua como destaque. A placa vira grafite com borda branca embutida, e o código de entrada aparece nela.",
     "keyCharacteristics": [
       "Branco de placa e tinta preta; verde de placa de orientação na ação e no \"ao vivo\"; amarelo de sinal só para destaque.",
       "Overpass em todo o produto, a fonte desenhada a partir das placas de estrada: pesos altos para títulos, números e códigos.",

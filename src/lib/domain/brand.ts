@@ -11,9 +11,9 @@ export const BRAND_LOGO_SIZE = 400;
 export const BRAND_LOGO_MAX_BYTES = 512 * 1024;
 export const BRAND_LOGO_TYPES = ["image/webp", "image/png"] as const;
 
-/** Fundos do app (os mesmos do `themeColor` do layout raiz): claro e escuro de painel. */
+/** Fundos do app (os mesmos do `themeColor` do layout raiz): claro e escuro grafite. */
 export const SURFACE_LIGHT = "#f9fafa";
-export const SURFACE_DARK = "#141a16";
+export const SURFACE_DARK = "#0d0e11";
 const INK_DARK = "#121714";
 const INK_LIGHT = "#ffffff";
 

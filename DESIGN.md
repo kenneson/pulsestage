@@ -32,14 +32,15 @@ colors:
   rev-gold: "oklch(0.88 0.09 78)"
   rev-violet: "oklch(0.9 0.05 300)"
   rev-foreground: "oklch(0.22 0.012 260)"
-  background-dark: "oklch(0.21 0.012 160)"
-  foreground-dark: "oklch(0.97 0.004 160)"
-  card-dark: "oklch(0.255 0.014 160)"
-  muted-dark: "oklch(0.29 0.015 160)"
-  muted-foreground-dark: "oklch(0.78 0.01 160)"
-  primary-dark: "oklch(0.74 0.17 150)"
-  primary-foreground-dark: "oklch(0.2 0.02 155)"
-  placa-dark: "oklch(0.42 0.12 152)"
+  background-dark: "oklch(0.165 0.006 265)"
+  foreground-dark: "oklch(0.97 0.003 265)"
+  card-dark: "oklch(0.205 0.007 265)"
+  muted-dark: "oklch(0.245 0.008 265)"
+  muted-foreground-dark: "oklch(0.72 0.01 265)"
+  primary-dark: "oklch(0.97 0.003 265)"
+  primary-foreground-dark: "oklch(0.18 0.006 265)"
+  placa-dark: "oklch(0.235 0.008 265)"
+  live-dark: "oklch(0.74 0.15 158)"
 typography:
   display:
     fontFamily: "Overpass, ui-sans-serif, system-ui, sans-serif"
@@ -144,7 +145,7 @@ A interface diz para onde ir em um segundo, como a placa verde de orientação n
 
 O mundo é um sistema de comunicação pública, não um enfeite: setas de placa só quando apontam um destino, linhas só quando ligam estações reais (etapas da sessão, paradas do "Como funciona", tipos de pergunta), placa verde só onde mora a ação principal. O resto fica em silêncio. Rejeita o SaaS genérico (azul, cards brancos iguais, gradiente), o infantil, o corporativo frio e a página carregada.
 
-O telão é o painel de informações da estação: quase preto, verde e amarelo acesos, legível do fundo da sala. O código de entrada aparece numa placa verde.
+No escuro (e no telão) o sistema vira grafite neutro, com cara de produto premium: fundo quase preto sem matiz verde, cartões um degrau acima, bordas de 10% de branco e ação em branco. O verde sai de cena e fica só no que está ao vivo (token `live`); o amarelo continua como destaque. A placa vira grafite com borda branca embutida, e o código de entrada aparece nela.
 
 **Key Characteristics:**
 - Branco de placa e tinta preta; verde de placa de orientação na ação e no "ao vivo"; amarelo de sinal só para destaque.
@@ -159,7 +160,8 @@ Paleta de sinalização: neutros frios levemente esverdeados, um verde que carre
 
 ### Primary
 - **Verde de placa** (oklch(0.47 0.13 152)): ação principal, estado "ao vivo", foco, estação atual. É também o campo da placa (`placa`). Texto branco por cima (6,4:1).
-- **Verde aceso** (oklch(0.74 0.17 150), escuro): o mesmo papel no tema escuro e no telão, com texto escuro por cima.
+- **Branco de ação** (oklch(0.97 0.003 265), escuro): no tema escuro e no telão a ação principal é branca com tinta grafite por cima.
+- **Verde ao vivo** (`live`; oklch(0.47 0.13 152) no claro, oklch(0.74 0.15 158) no escuro): só o estado "ao vivo" (selos, pontos, chamadas da sessão em andamento).
 
 ### Secondary
 - **Amarelo de sinal** (oklch(0.87 0.17 95)): destaque e seleção de texto, sempre com tinta preta por cima. Nunca decoração.
@@ -172,7 +174,7 @@ Paleta de sinalização: neutros frios levemente esverdeados, um verde que carre
 - **Branco de placa** (oklch(0.985 0.002 160)): fundo de página. Cartões em branco puro.
 - **Tinta de sinalização** (oklch(0.2 0.01 160)): texto, linhas das estações, bordas de destaque (diretório, perguntas frequentes).
 - **Cinza de legenda** (oklch(0.48 0.012 160)): texto secundário (6,2:1 sobre o fundo).
-- **Painel de estação** (oklch(0.21 0.012 160)): fundo do tema escuro e do telão.
+- **Grafite** (oklch(0.165 0.006 265)): fundo do tema escuro e do telão; cartões em oklch(0.205 0.007 265), bordas em 10% de branco.
 
 ### Named Rules
 **The One Meaning Rule.** Verde é ação e ao vivo, amarelo é destaque, âmbar é atenção, vermelho é perigo. Uma cor nunca muda de significado entre telas.
@@ -203,7 +205,7 @@ Contêiner de 1152px centrado, com margem lateral de 16px (24px a partir de md).
 Plano por princípio: a profundidade vem de linhas e de contraste, não de sombras.
 
 ### Shadow Vocabulary
-- **Cartão do painel** (`0 10px 28px -18px` de 32% da tinta): cartões soltos do app.
+- **Cartão do painel** (`0 10px 28px -18px` de 32% do `--shadow-ink`): cartões soltos do app. A sombra usa `--shadow-ink` (tinta no claro, preto no escuro), nunca `--foreground`, que no escuro viraria brilho branco.
 - **Telão do demo** (`0 30px 60px -30px` de 55% da tinta): só o telão de demonstração da landing.
 
 ### Named Rules

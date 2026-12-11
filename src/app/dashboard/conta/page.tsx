@@ -38,7 +38,7 @@ function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`flex scroll-mt-6 flex-col gap-5 rounded-md bg-card p-6 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border max-md:gap-4 max-md:p-4 ${className}`}
+      className={`flex scroll-mt-6 flex-col gap-5 rounded-md bg-card p-6 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border max-md:gap-4 max-md:p-4 ${className}`}
     >
       <div>
         <h2 id={`${id}-title`} className="text-lg font-semibold">

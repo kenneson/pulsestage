@@ -27,7 +27,7 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-5 py-10 max-md:px-4 max-md:pb-[max(env(safe-area-inset-bottom),2.5rem)] max-md:pt-[max(env(safe-area-inset-top),2.5rem)]">
       <Logo />
-      <div className="flex flex-col gap-5 rounded-md bg-card p-6 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--foreground)_35%,transparent)] dark:border">
+      <div className="flex flex-col gap-5 rounded-md bg-card p-6 max-sm:p-5 shadow-[0_18px_40px_-26px_color-mix(in_oklch,var(--shadow-ink)_35%,transparent)] dark:border">
         {children}
       </div>
     </main>

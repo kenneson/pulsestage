@@ -278,11 +278,11 @@ function Frame({ screen, phone }: Views) {
   return (
     <div className="relative">
       {/* Telão: coxia escura, como a tela do projetor de verdade. */}
-      <div className="dark @container aspect-video overflow-hidden rounded-md bg-background text-foreground border shadow-[0_30px_60px_-30px_color-mix(in_oklch,var(--foreground)_55%,transparent)]">
+      <div className="dark @container aspect-video overflow-hidden rounded-md bg-background text-foreground border shadow-[0_30px_60px_-30px_color-mix(in_oklch,var(--shadow-ink)_55%,transparent)]">
         {screen}
       </div>
       {/* Celular da plateia. */}
-      <div className="absolute -bottom-8 -right-2 hidden w-[30%] max-w-44 rounded-[1.4rem] border-[5px] border-foreground bg-card p-2 pt-3 text-card-foreground shadow-[0_24px_40px_-20px_color-mix(in_oklch,var(--foreground)_60%,transparent)] sm:-right-6 sm:block lg:-right-16">
+      <div className="absolute -bottom-8 -right-2 hidden w-[30%] max-w-44 rounded-[1.4rem] border-[5px] border-foreground bg-card p-2 pt-3 text-card-foreground shadow-[0_24px_40px_-20px_color-mix(in_oklch,var(--shadow-ink)_60%,transparent)] sm:-right-6 sm:block lg:-right-16">
         <span aria-hidden className="mx-auto mb-2 block h-1 w-8 rounded-full bg-foreground/20" />
         {phone}
       </div>

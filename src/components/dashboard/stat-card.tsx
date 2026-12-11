@@ -17,7 +17,7 @@ export function StatCard({
   paper?: string;
 }) {
   return (
-    <div className="flex flex-col gap-2.5 rounded-md bg-card p-4 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border">
+    <div className="flex flex-col gap-2.5 rounded-md bg-card p-4 shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border">
       <span className="flex items-center gap-2 text-sm text-muted-foreground">
         {icon ? (
           <span aria-hidden className={cn("grid size-8 place-items-center rounded-md text-rev-foreground [&_svg]:size-4", paper)}>

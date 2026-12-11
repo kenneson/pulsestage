@@ -27,7 +27,7 @@ async function SpeakerCard({ entry, href }: { entry: DirectoryEntry; href: strin
     <li className="flex">
       <Link
         href={href}
-        className="flex w-full flex-col gap-4 rounded-md bg-card p-5 shadow-[0_14px_32px_-24px_color-mix(in_oklch,var(--foreground)_40%,transparent)] transition-shadow hover:shadow-[0_18px_36px_-20px_color-mix(in_oklch,var(--foreground)_45%,transparent)] dark:border"
+        className="flex w-full flex-col gap-4 rounded-md bg-card p-5 shadow-[0_14px_32px_-24px_color-mix(in_oklch,var(--shadow-ink)_40%,transparent)] transition-shadow hover:shadow-[0_18px_36px_-20px_color-mix(in_oklch,var(--shadow-ink)_45%,transparent)] dark:border"
       >
         <div className="flex items-start gap-3">
           <Avatar src={entry.avatarUrl} name={entry.name} email={entry.name} size={56} />

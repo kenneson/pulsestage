@@ -49,7 +49,7 @@ export function LibraryTable({ items, sessions }: { items: LibraryItem[]; sessio
       {filter.filtered.length === 0 ? (
         <EmptyState title={t("emptyTitle")} description={t("emptyDescription")} />
       ) : (
-        <ul className="divide-y rounded-md bg-card shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--foreground)_32%,transparent)] dark:border">
+        <ul className="divide-y rounded-md bg-card shadow-[0_10px_28px_-18px_color-mix(in_oklch,var(--shadow-ink)_32%,transparent)] dark:border">
           {filter.filtered.map((item) => (
             <li key={item.key} className="flex flex-wrap items-center gap-4 px-5 py-4 max-md:gap-3 max-md:px-4">
               <div className="min-w-0 flex-[1_1_320px]">
