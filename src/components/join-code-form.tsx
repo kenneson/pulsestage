@@ -29,7 +29,7 @@ export function JoinCodeForm({ defaultValue = "", tone = "default" }: { defaultV
       <Button
         type="submit"
         size="lg"
-        className={cn("h-12", sign && "bg-white font-display text-base font-extrabold text-placa hover:bg-white/90")}
+        className={cn("h-12", sign && "bg-white font-display text-base font-extrabold text-placa hover:bg-white/90 dark:inset-ring-0")}
       >
         {t("submit")}
       </Button>

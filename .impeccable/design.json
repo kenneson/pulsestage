@@ -456,137 +456,152 @@
       },
       "background-dark": {
         "role": "neutral",
-        "displayName": "Grafite",
-        "canonical": "oklch(0.165 0.006 265)",
+        "displayName": "Preto neutro",
+        "canonical": "oklch(0.19 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.004 265.0)",
-          "oklch(0.26 0.005 265.0)",
-          "oklch(0.37 0.006 265.0)",
-          "oklch(0.48 0.006 265.0)",
-          "oklch(0.6 0.006 265.0)",
-          "oklch(0.72 0.006 265.0)",
-          "oklch(0.84 0.005 265.0)",
-          "oklch(0.95 0.004 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "foreground-dark": {
         "role": "neutral",
         "displayName": "Texto claro",
-        "canonical": "oklch(0.97 0.003 265)",
+        "canonical": "oklch(0.96 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.002 265.0)",
-          "oklch(0.26 0.003 265.0)",
-          "oklch(0.37 0.003 265.0)",
-          "oklch(0.48 0.003 265.0)",
-          "oklch(0.6 0.003 265.0)",
-          "oklch(0.72 0.003 265.0)",
-          "oklch(0.84 0.003 265.0)",
-          "oklch(0.95 0.002 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "card-dark": {
         "role": "neutral",
-        "displayName": "Cartão grafite",
-        "canonical": "oklch(0.205 0.007 265)",
+        "displayName": "Cartão do escuro",
+        "canonical": "oklch(0.215 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.005 265.0)",
-          "oklch(0.26 0.006 265.0)",
-          "oklch(0.37 0.007 265.0)",
-          "oklch(0.48 0.007 265.0)",
-          "oklch(0.6 0.007 265.0)",
-          "oklch(0.72 0.007 265.0)",
-          "oklch(0.84 0.006 265.0)",
-          "oklch(0.95 0.005 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "muted-dark": {
         "role": "neutral",
-        "displayName": "Cinza grafite",
-        "canonical": "oklch(0.245 0.008 265)",
+        "displayName": "Cinza do escuro",
+        "canonical": "oklch(0.25 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.006 265.0)",
-          "oklch(0.26 0.007 265.0)",
-          "oklch(0.37 0.008 265.0)",
-          "oklch(0.48 0.008 265.0)",
-          "oklch(0.6 0.008 265.0)",
-          "oklch(0.72 0.008 265.0)",
-          "oklch(0.84 0.007 265.0)",
-          "oklch(0.95 0.006 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "muted-foreground-dark": {
         "role": "neutral",
-        "displayName": "Legenda grafite",
-        "canonical": "oklch(0.72 0.01 265)",
+        "displayName": "Legenda do escuro",
+        "canonical": "oklch(0.7 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.007 265.0)",
-          "oklch(0.26 0.008 265.0)",
-          "oklch(0.37 0.01 265.0)",
-          "oklch(0.48 0.01 265.0)",
-          "oklch(0.6 0.01 265.0)",
-          "oklch(0.72 0.01 265.0)",
-          "oklch(0.84 0.008 265.0)",
-          "oklch(0.95 0.007 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "primary-dark": {
         "role": "neutral",
-        "displayName": "Branco de ação",
-        "canonical": "oklch(0.97 0.003 265)",
+        "displayName": "Esmeralda fechado",
+        "canonical": "oklch(0.47 0.11 160)",
         "tonalRamp": [
-          "oklch(0.15 0.002 265.0)",
-          "oklch(0.26 0.003 265.0)",
-          "oklch(0.37 0.003 265.0)",
-          "oklch(0.48 0.003 265.0)",
-          "oklch(0.6 0.003 265.0)",
-          "oklch(0.72 0.003 265.0)",
-          "oklch(0.84 0.003 265.0)",
-          "oklch(0.95 0.002 265.0)"
+          "oklch(0.15 0.078 160.0)",
+          "oklch(0.26 0.092 160.0)",
+          "oklch(0.37 0.106 160.0)",
+          "oklch(0.48 0.12 160.0)",
+          "oklch(0.6 0.123 160.0)",
+          "oklch(0.72 0.107 160.0)",
+          "oklch(0.84 0.092 160.0)",
+          "oklch(0.95 0.078 160.0)"
         ]
       },
       "primary-foreground-dark": {
         "role": "neutral",
-        "displayName": "Tinta sobre branco",
-        "canonical": "oklch(0.18 0.006 265)",
+        "displayName": "Branco sobre esmeralda",
+        "canonical": "oklch(0.99 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.004 265.0)",
-          "oklch(0.26 0.005 265.0)",
-          "oklch(0.37 0.006 265.0)",
-          "oklch(0.48 0.006 265.0)",
-          "oklch(0.6 0.006 265.0)",
-          "oklch(0.72 0.006 265.0)",
-          "oklch(0.84 0.005 265.0)",
-          "oklch(0.95 0.004 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "placa-dark": {
         "role": "neutral",
-        "displayName": "Placa grafite",
-        "canonical": "oklch(0.235 0.008 265)",
+        "displayName": "Placa no escuro",
+        "canonical": "oklch(0.215 0 0)",
         "tonalRamp": [
-          "oklch(0.15 0.006 265.0)",
-          "oklch(0.26 0.007 265.0)",
-          "oklch(0.37 0.008 265.0)",
-          "oklch(0.48 0.008 265.0)",
-          "oklch(0.6 0.008 265.0)",
-          "oklch(0.72 0.008 265.0)",
-          "oklch(0.84 0.007 265.0)",
-          "oklch(0.95 0.006 265.0)"
+          "oklch(0.15 0 0.0)",
+          "oklch(0.26 0 0.0)",
+          "oklch(0.37 0 0.0)",
+          "oklch(0.48 0 0.0)",
+          "oklch(0.6 0 0.0)",
+          "oklch(0.72 0 0.0)",
+          "oklch(0.84 0 0.0)",
+          "oklch(0.95 0 0.0)"
         ]
       },
       "live-dark": {
         "role": "neutral",
         "displayName": "Verde ao vivo",
-        "canonical": "oklch(0.74 0.15 158)",
+        "canonical": "oklch(0.76 0.15 162)",
         "tonalRamp": [
-          "oklch(0.15 0.106 158.0)",
-          "oklch(0.26 0.125 158.0)",
-          "oklch(0.37 0.145 158.0)",
-          "oklch(0.48 0.15 158.0)",
-          "oklch(0.6 0.15 158.0)",
-          "oklch(0.72 0.146 158.0)",
-          "oklch(0.84 0.125 158.0)",
-          "oklch(0.95 0.106 158.0)"
+          "oklch(0.15 0.106 162.0)",
+          "oklch(0.26 0.125 162.0)",
+          "oklch(0.37 0.145 162.0)",
+          "oklch(0.48 0.164 162.0)",
+          "oklch(0.6 0.168 162.0)",
+          "oklch(0.72 0.146 162.0)",
+          "oklch(0.84 0.125 162.0)",
+          "oklch(0.95 0.106 162.0)"
+        ]
+      },
+      "primary-ink-dark": {
+        "role": "neutral",
+        "displayName": "Esmeralda claro",
+        "canonical": "oklch(0.78 0.14 162)",
+        "tonalRamp": [
+          "oklch(0.15 0.099 162.0)",
+          "oklch(0.26 0.117 162.0)",
+          "oklch(0.37 0.135 162.0)",
+          "oklch(0.48 0.153 162.0)",
+          "oklch(0.6 0.156 162.0)",
+          "oklch(0.72 0.137 162.0)",
+          "oklch(0.84 0.117 162.0)",
+          "oklch(0.95 0.099 162.0)"
         ]
       }
     },
@@ -711,7 +726,7 @@
   ],
   "narrative": {
     "northStar": "Placa de sinalização",
-    "overview": "A interface diz para onde ir em um segundo, como a placa verde de orientação na estrada ou a sinalização de um campus e de uma estação de metrô. Quem chega à landing vê uma placa: a manchete é o destino e as duas saídas são ações reais (criar a sessão em frente, entrar com o código à direita). Dentro do produto, a mesma clareza: um verde que só aparece onde há ação, tinta preta de sinalização sobre branco de placa, linhas de metrô para os caminhos em etapas.\n\nO mundo é um sistema de comunicação pública, não um enfeite: setas de placa só quando apontam um destino, linhas só quando ligam estações reais (etapas da sessão, paradas do \"Como funciona\", tipos de pergunta), placa verde só onde mora a ação principal. O resto fica em silêncio. Rejeita o SaaS genérico (azul, cards brancos iguais, gradiente), o infantil, o corporativo frio e a página carregada.\n\nNo escuro (e no telão) o sistema vira grafite neutro, com cara de produto premium: fundo quase preto sem matiz verde, cartões um degrau acima, bordas de 10% de branco e ação em branco. O verde sai de cena e fica só no que está ao vivo (token `live`); o amarelo continua como destaque. A placa vira grafite com borda branca embutida, e o código de entrada aparece nela.",
+    "overview": "A interface diz para onde ir em um segundo, como a placa verde de orientação na estrada ou a sinalização de um campus e de uma estação de metrô. Quem chega à landing vê uma placa: a manchete é o destino e as duas saídas são ações reais (criar a sessão em frente, entrar com o código à direita). Dentro do produto, a mesma clareza: um verde que só aparece onde há ação, tinta preta de sinalização sobre branco de placa, linhas de metrô para os caminhos em etapas.\n\nO mundo é um sistema de comunicação pública, não um enfeite: setas de placa só quando apontam um destino, linhas só quando ligam estações reais (etapas da sessão, paradas do \"Como funciona\", tipos de pergunta), placa verde só onde mora a ação principal. O resto fica em silêncio. Rejeita o SaaS genérico (azul, cards brancos iguais, gradiente), o infantil, o corporativo frio e a página carregada.\n\nNo escuro (e no telão) o sistema vira preto neutro, com cara de produto premium (referências: Supabase, Linear, Resend): fundo sem matiz, cartões um tom acima, bordas sólidas discretas. A marca continua verde, mas fechada e precisa: botão principal em esmeralda escuro com texto branco e um fio esmeralda por dentro; texto, links, bordas e o ao vivo em esmeralda claro (`--primary-ink`, `live`). A placa perde a moldura branca e vira um cartão de linha fina com brilho esmeralda no canto (`.placa-plate`); o código de entrada do telão aparece nela.",
     "keyCharacteristics": [
       "Branco de placa e tinta preta; verde de placa de orientação na ação e no \"ao vivo\"; amarelo de sinal só para destaque.",
       "Overpass em todo o produto, a fonte desenhada a partir das placas de estrada: pesos altos para títulos, números e códigos.",

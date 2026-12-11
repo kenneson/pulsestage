@@ -61,8 +61,8 @@ function SignArrow({ className }: { className?: string }) {
 /** Placa verde de orientação: campo verde com a borda branca embutida, como na estrada. */
 function Placa({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-[20px] bg-placa p-[7px] text-placa-foreground max-sm:rounded-[16px] max-sm:p-[5px]", className)}>
-      <div className="rounded-[14px] border-[3px] border-placa-foreground max-sm:rounded-[12px]">{children}</div>
+    <div className={cn("placa-plate rounded-[20px] bg-placa p-[7px] text-placa-foreground max-sm:rounded-[16px] max-sm:p-[5px]", className)}>
+      <div className="placa-plate-inner rounded-[14px] border-[3px] border-placa-foreground max-sm:rounded-[12px]">{children}</div>
     </div>
   );
 }
@@ -137,7 +137,7 @@ export default async function Home() {
               </h1>
               <p className="max-w-[52ch] text-lg leading-relaxed text-placa-muted sm:text-xl">{t("hero.lead")}</p>
 
-              <div className="grid gap-6 border-t-[3px] border-placa-foreground pt-7 md:grid-cols-[1.1fr_1fr] md:gap-0">
+              <div className="placa-rule grid gap-6 border-t-[3px] border-placa-foreground pt-7 dark:border-t md:grid-cols-[1.1fr_1fr] md:gap-0">
                 {/* Saída principal: segue em frente. */}
                 <div className="flex flex-col gap-3 md:pr-8">
                   <Link
@@ -156,7 +156,7 @@ export default async function Home() {
                   </p>
                 </div>
                 {/* Saída para quem veio participar: o código da tela. */}
-                <div className="flex flex-col gap-3 max-md:border-t-[3px] max-md:border-placa-foreground max-md:pt-6 md:border-l-[3px] md:border-placa-foreground md:pl-8">
+                <div className="placa-rule flex flex-col gap-3 max-md:border-t-[3px] max-md:border-placa-foreground max-md:pt-6 md:border-l-[3px] md:border-placa-foreground md:pl-8 dark:max-md:border-t dark:md:border-l">
                   <p className="flex items-center gap-3 font-display text-lg font-bold leading-snug">
                     <SignArrow className="size-6 rotate-90" />
                     {t("hero.joinLabel")}

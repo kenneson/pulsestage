@@ -83,47 +83,49 @@
 }
 
 .dark {
-  /* Escuro = grafite: neutro levemente frio, cartões um degrau acima e bordas finas; botões principais brancos.
-     O verde fica só no "ao vivo". É também o telão. */
-  --background: oklch(0.165 0.006 265);
-  --foreground: oklch(0.97 0.003 265);
-  --card: oklch(0.205 0.007 265);
-  --card-foreground: oklch(0.97 0.003 265);
-  --primary: oklch(0.97 0.003 265);
-  --primary-foreground: oklch(0.18 0.006 265);
-  --secondary: oklch(0.245 0.008 265);
-  --secondary-foreground: oklch(0.97 0.003 265);
-  --muted: oklch(0.245 0.008 265);
-  --muted-foreground: oklch(0.72 0.01 265);
-  --accent: oklch(0.27 0.009 265);
-  --accent-foreground: oklch(0.97 0.003 265);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 16%);
-  --ring: oklch(0.8 0.015 265);
+  /* Escuro = preto neutro (sem matiz), cartões um tom acima e bordas sólidas discretas. A marca continua verde:
+     botão principal em esmeralda fechado com texto branco; texto, bordas e ao vivo em esmeralda claro
+     (`--primary-ink`, aplicado às utilidades `text/border/ring-primary` no fim do arquivo). É também o telão. */
+  --background: oklch(0.19 0 0);
+  --foreground: oklch(0.96 0 0);
+  --card: oklch(0.215 0 0);
+  --card-foreground: oklch(0.96 0 0);
+  --primary: oklch(0.47 0.11 160);
+  --primary-foreground: oklch(0.99 0 0);
+  --primary-ink: oklch(0.78 0.14 162);
+  --secondary: oklch(0.25 0 0);
+  --secondary-foreground: oklch(0.96 0 0);
+  --muted: oklch(0.25 0 0);
+  --muted-foreground: oklch(0.7 0 0);
+  --accent: oklch(0.27 0 0);
+  --accent-foreground: oklch(0.96 0 0);
+  --border: oklch(0.29 0 0);
+  --input: oklch(0.33 0 0);
+  --ring: oklch(0.72 0.15 162);
   --destructive: oklch(0.7 0.17 25);
   --standby: oklch(0.8 0.15 72);
   --standby-foreground: oklch(0.25 0.05 60);
   --highlight: oklch(0.87 0.17 95);
-  --highlight-foreground: oklch(0.18 0.006 265);
-  --live: oklch(0.74 0.15 158);
-  --live-foreground: oklch(0.18 0.03 160);
+  --highlight-foreground: oklch(0.19 0 0);
+  --live: oklch(0.76 0.15 162);
+  --live-foreground: oklch(0.2 0.04 160);
   --shadow-ink: oklch(0 0 0 / 85%);
-  /* A placa à noite: grafite um degrau acima, com a mesma borda branca embutida. */
-  --placa: oklch(0.235 0.008 265);
-  --placa-foreground: oklch(0.98 0.002 265);
-  --placa-muted: oklch(0.78 0.01 265);
-  --rev-blue: oklch(0.32 0.06 240);
-  --rev-pink: oklch(0.33 0.07 5);
-  --rev-yellow: oklch(0.36 0.07 100);
-  --rev-green: oklch(0.33 0.07 152);
-  --rev-gold: oklch(0.36 0.08 75);
-  --rev-violet: oklch(0.34 0.07 300);
-  --rev-orange: oklch(0.36 0.08 50);
-  --rev-teal: oklch(0.34 0.06 190);
-  --rev-lime: oklch(0.36 0.07 125);
-  --rev-magenta: oklch(0.34 0.08 335);
-  --rev-coral: oklch(0.35 0.08 28);
-  --rev-slate: oklch(0.33 0.015 260);
+  /* A placa à noite: cartão com linha fina e brilho esmeralda no canto (`.placa-plate`), sem a borda branca. */
+  --placa: oklch(0.215 0 0);
+  --placa-foreground: oklch(0.96 0 0);
+  --placa-muted: oklch(0.72 0 0);
+  --rev-blue: oklch(0.32 0.06 240 / 60%);
+  --rev-pink: oklch(0.33 0.07 5 / 60%);
+  --rev-yellow: oklch(0.36 0.07 100 / 60%);
+  --rev-green: oklch(0.33 0.07 152 / 60%);
+  --rev-gold: oklch(0.36 0.08 75 / 60%);
+  --rev-violet: oklch(0.34 0.07 300 / 60%);
+  --rev-orange: oklch(0.36 0.08 50 / 60%);
+  --rev-teal: oklch(0.34 0.06 190 / 60%);
+  --rev-lime: oklch(0.36 0.07 125 / 60%);
+  --rev-magenta: oklch(0.34 0.08 335 / 60%);
+  --rev-coral: oklch(0.35 0.08 28 / 60%);
+  --rev-slate: oklch(0.33 0.015 260 / 60%);
   --rev-foreground: oklch(0.95 0.004 250);
   --rev-blue-ink: oklch(0.74 0.12 240);
   --rev-pink-ink: oklch(0.75 0.14 8);
@@ -137,7 +139,7 @@
   --rev-magenta-ink: oklch(0.8 0.13 335);
   --rev-coral-ink: oklch(0.8 0.12 28);
   --rev-slate-ink: oklch(0.82 0.02 260);
-  --chart-1: oklch(0.74 0.14 158);
+  --chart-1: oklch(0.76 0.15 162);
   --chart-2: oklch(0.72 0.12 255);
   --chart-3: oklch(0.75 0.14 50);
   --chart-4: oklch(0.85 0.14 95);
@@ -575,4 +577,36 @@ html {
   dialog.app-sheet[open]::backdrop {
     animation: fade-in 0.2s ease-out;
   }
+}
+
+/* Escuro: o verde fechado do botão (`--primary`) some sobre o preto como texto ou linha; texto, bordas e anéis
+   primários usam o esmeralda claro (`--primary-ink`). Dentro da camada de utilidades para não vencer `hover:` etc. */
+@layer utilities {
+  .dark .text-primary {
+    color: var(--primary-ink);
+  }
+  .dark .border-primary {
+    border-color: var(--primary-ink);
+  }
+  .dark .ring-primary {
+    --tw-ring-color: var(--primary-ink);
+  }
+  .dark .fill-primary {
+    fill: var(--primary-ink);
+  }
+}
+
+/* A placa no escuro: sem a moldura branca, vira um cartão com linha fina e brilho esmeralda no canto. */
+.dark .placa-plate {
+  padding: 0;
+  background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--live) 18%, var(--card)) 0%, var(--card) 55%);
+  box-shadow:
+    0 0 0 1px var(--border),
+    0 30px 80px -40px color-mix(in srgb, var(--live) 40%, transparent);
+}
+.dark .placa-plate-inner {
+  border-width: 0;
+}
+.dark .placa-rule {
+  border-color: var(--border);
 }

@@ -367,7 +367,7 @@ function ScreenPreview({ tone, logoUrl }: { tone: BrandTone; logoUrl: string | n
       <div
         aria-hidden
         className="flex aspect-video w-full flex-col gap-2 rounded-md border p-3 text-[0.65rem] sm:p-4"
-        style={{ background: SURFACE_DARK, color: "#f4f5f7" }}
+        style={{ background: SURFACE_DARK, color: "#f2f2f2" }}
       >
         <p className="font-display text-sm font-semibold sm:text-base">{t("question")}</p>
         <div className="flex flex-1 flex-col justify-center gap-1.5">

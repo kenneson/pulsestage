@@ -17,9 +17,10 @@
   `DESIGN.md` (+ `.impeccable/design.json`), contrato da landing em `.impeccable/surfaces/`. Verde de placa = ação e ao vivo
   (primary, também `placa`), amarelo de sinal = destaque (`highlight`), âmbar = atenção (`standby`); cores `rev-*` = uma
   por tipo de interação (`components/interaction-type-tag.tsx`). Fonte única: Overpass (desenhada a partir das placas de
-  estrada; pesos altos em `font-display` para títulos, números e códigos). Escuro = grafite neutro premium (também o
-  telão): ação branca, verde só no ao vivo (token `live`, use `bg-live` para estado ao vivo, não `bg-primary`), sombras com
-  `--shadow-ink` (nunca `--foreground`). Assinaturas: a placa (verde no claro, grafite no escuro) com borda branca embutida (hero e chamada final da landing, código de entrada no
+  estrada; pesos altos em `font-display` para títulos, números e códigos). Escuro = preto neutro premium (também o
+  telão; referência Supabase): botão em esmeralda fechado, e `text/border/ring-primary` viram esmeralda claro
+  (`--primary-ink`, regra no fim de `globals.css`); estado ao vivo com `bg-live`; sombras com `--shadow-ink` (nunca
+  `--foreground`). Assinaturas: a placa (verde com borda branca embutida no claro; no escuro `.placa-plate`, linha fina e brilho) (hero e chamada final da landing, código de entrada no
   telão) e a linha de metrô (etapas da sessão: trecho cheio = feito, tracejado = falta). Divisões por linhas, não por
   sombras; nada de rótulos em caixa alta acima de títulos. Não inventar depoimentos, logos ou números na landing.
 - Deploy na Vercel feito; `npm test` cobre os módulos puros de `lib/domain/`.

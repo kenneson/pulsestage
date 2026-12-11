@@ -150,7 +150,7 @@ rode `npm run db:types` com o projeto linkado; não edite o arquivo à mão.
 | Leva inspirada no Mentimeter: 100 pontos, matriz 2×2, marcar na imagem, adivinhe o número, quiz de digitar, slide de conteúdo; várias escolhas, imagens, revelar no telão, comparar grupos, equipes, ritmo próprio, notas do palestrante, modelos, marca própria e suplemento do PowerPoint | ✅ |
 | Sessão em etapas (Configurações → Slides → Enquetes → Pesquisa pós-evento → Sorteio) | ✅ |
 | UX mais enxuta: menu lateral em grupos e recolhível (Ctrl+B), ações secundárias no "⋯", um só "Salvar", tipos de pergunta numa janela, nomes unificados ("pergunta", "Resultados") | ✅ |
-| Identidade "Placa de sinalização" (verde de placa, Overpass; escuro grafite premium, verde só no ao vivo) e landing curta em sete partes | ✅ |
+| Identidade "Placa de sinalização" (verde de placa, Overpass; escuro preto neutro com esmeralda) e landing curta em sete partes | ✅ |
 | Testes unitários (domínio, cookie do participante, MCP, traduções nos três idiomas) | ✅ |
 | Testes de integração e E2E | ⏳ |
 | Deploy na Vercel | ✅ |
