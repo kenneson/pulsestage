@@ -317,7 +317,7 @@ export function DeleteAccountForm() {
 // ---------------------------------------------------------------------------
 
 /** Azul acadêmico do PulseStage (o `--primary` claro): ponto de partida do seletor. */
-const DEFAULT_BRAND_COLOR = "#245fd4";
+const DEFAULT_BRAND_COLOR = "#006e33";
 const HEX_INPUT = /^#[0-9a-fA-F]{6}$/;
 
 /** Celular da plateia, em miniatura, no tema claro. */
@@ -328,7 +328,7 @@ function PhonePreview({ tone, logoUrl }: { tone: BrandTone; logoUrl: string | nu
       <div
         aria-hidden
         className="flex aspect-[9/17] w-40 flex-col gap-2 rounded-[1.6rem] border-4 border-foreground/80 p-2.5 text-[0.6rem] leading-tight"
-        style={{ background: SURFACE_LIGHT, color: "#1b2236" }}
+        style={{ background: SURFACE_LIGHT, color: "#121714" }}
       >
         <div className="flex h-6 items-center justify-between gap-1 border-b border-black/10 pb-1">
           {logoUrl ? (
@@ -344,7 +344,7 @@ function PhonePreview({ tone, logoUrl }: { tone: BrandTone; logoUrl: string | nu
           <span
             key={label}
             className="rounded-md border px-2 py-1.5"
-            style={i === 1 ? { background: tone.primary, color: tone.foreground, borderColor: tone.primary } : { borderColor: "#d5dae5" }}
+            style={i === 1 ? { background: tone.primary, color: tone.foreground, borderColor: tone.primary } : { borderColor: "#d7dcd9" }}
           >
             {label}
           </span>
@@ -367,7 +367,7 @@ function ScreenPreview({ tone, logoUrl }: { tone: BrandTone; logoUrl: string | n
       <div
         aria-hidden
         className="flex aspect-video w-full flex-col gap-2 rounded-md border p-3 text-[0.65rem] sm:p-4"
-        style={{ background: SURFACE_DARK, color: "#eef1f7" }}
+        style={{ background: SURFACE_DARK, color: "#f3f6f4" }}
       >
         <p className="font-display text-sm font-semibold sm:text-base">{t("question")}</p>
         <div className="flex flex-1 flex-col justify-center gap-1.5">

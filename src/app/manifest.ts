@@ -14,8 +14,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",
-    background_color: "#f7f9fc",
-    theme_color: "#f7f9fc",
+    background_color: "#f9fafa",
+    theme_color: "#f9fafa",
     icons: [
       { src: "/icon/192", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon/512", sizes: "512x512", type: "image/png", purpose: "any" },

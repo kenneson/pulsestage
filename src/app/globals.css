@@ -3,31 +3,35 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.75rem;
-  /* Campus: fundo claro levemente azulado, cartões brancos, tinta azul-marinho. */
-  --background: oklch(0.982 0.005 255);
-  --foreground: oklch(0.22 0.035 262);
+  --radius: 0.625rem;
+  /* Placa de sinalização: branco de placa, tinta preta de sinalização. */
+  --background: oklch(0.985 0.002 160);
+  --foreground: oklch(0.2 0.01 160);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.035 262);
-  /* Azul acadêmico = ação principal, estado ao vivo e foco. */
-  --primary: oklch(0.52 0.19 262);
-  --primary-foreground: oklch(0.99 0.005 262);
-  --secondary: oklch(0.955 0.012 258);
-  --secondary-foreground: oklch(0.24 0.035 262);
-  --muted: oklch(0.955 0.01 258);
-  --muted-foreground: oklch(0.48 0.025 262);
-  --accent: oklch(0.95 0.014 258);
-  --accent-foreground: oklch(0.24 0.035 262);
-  --destructive: oklch(0.56 0.21 27);
-  --border: oklch(0.905 0.012 258);
-  --input: oklch(0.86 0.015 258);
-  --ring: oklch(0.6 0.17 262);
+  --card-foreground: oklch(0.2 0.01 160);
+  /* Verde de placa de orientação = ação principal, estado ao vivo e foco. */
+  --primary: oklch(0.47 0.13 152);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.004 160);
+  --secondary-foreground: oklch(0.22 0.01 160);
+  --muted: oklch(0.955 0.004 160);
+  --muted-foreground: oklch(0.48 0.012 160);
+  --accent: oklch(0.95 0.008 155);
+  --accent-foreground: oklch(0.22 0.01 160);
+  --destructive: oklch(0.55 0.2 27);
+  --border: oklch(0.89 0.006 160);
+  --input: oklch(0.82 0.008 160);
+  --ring: oklch(0.55 0.13 152);
   /* Âmbar = atenção (próximo item, pausa). */
   --standby: oklch(0.78 0.15 70);
   --standby-foreground: oklch(0.3 0.06 60);
-  /* Marca-texto amarelo: destaque de uma palavra na manchete e seleção de texto. */
-  --highlight: oklch(0.92 0.13 98);
-  --highlight-foreground: oklch(0.22 0.035 262);
+  /* Amarelo de sinal: destaque e seleção de texto. Sempre com tinta preta por cima. */
+  --highlight: oklch(0.87 0.17 95);
+  --highlight-foreground: oklch(0.2 0.01 160);
+  /* A placa em si: campo verde com borda branca embutida (hero e chamada final da landing). */
+  --placa: oklch(0.47 0.13 152);
+  --placa-foreground: oklch(1 0 0);
+  --placa-muted: oklch(0.9 0.04 150);
   /* Uma cor de papel por tipo de interação. */
   --rev-blue: oklch(0.91 0.045 240);
   --rev-pink: oklch(0.92 0.045 5);
@@ -54,10 +58,10 @@
   --rev-magenta-ink: oklch(0.48 0.17 335);
   --rev-coral-ink: oklch(0.5 0.15 28);
   --rev-slate-ink: oklch(0.45 0.02 260);
-  --chart-1: oklch(0.5 0.13 245);
-  --chart-2: oklch(0.55 0.17 8);
-  --chart-3: oklch(0.52 0.13 152);
-  --chart-4: oklch(0.65 0.14 70);
+  --chart-1: oklch(0.47 0.13 152);
+  --chart-2: oklch(0.5 0.15 255);
+  --chart-3: oklch(0.62 0.17 45);
+  --chart-4: oklch(0.72 0.15 85);
   /* Linha do tempo da palestra: par validado (CVD e visão normal) contra o card claro. */
   --timeline-slide: #2a78d6;
   --timeline-question: #eb6834;
@@ -74,28 +78,31 @@
   color-scheme: light;
 }
 
-/* Escuro: azul-marinho profundo (auditório com as luzes apagadas), mesmas cores mais claras. */
 .dark {
-  --background: oklch(0.16 0.03 264);
-  --foreground: oklch(0.96 0.008 258);
-  --card: oklch(0.205 0.035 264);
-  --card-foreground: oklch(0.96 0.008 258);
-  --primary: oklch(0.72 0.15 258);
-  --primary-foreground: oklch(0.17 0.04 264);
-  --secondary: oklch(0.26 0.035 264);
-  --secondary-foreground: oklch(0.96 0.008 258);
-  --muted: oklch(0.26 0.035 264);
-  --muted-foreground: oklch(0.74 0.025 258);
-  --accent: oklch(0.28 0.04 264);
-  --accent-foreground: oklch(0.96 0.008 258);
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.72 0.15 258);
-  --destructive: oklch(0.7 0.19 22);
+  /* Escuro = painel de informações de estação: fundo quase preto, verde e amarelo acesos. É também o telão. */
+  --background: oklch(0.21 0.012 160);
+  --foreground: oklch(0.97 0.004 160);
+  --card: oklch(0.255 0.014 160);
+  --card-foreground: oklch(0.97 0.004 160);
+  --primary: oklch(0.74 0.17 150);
+  --primary-foreground: oklch(0.2 0.02 155);
+  --secondary: oklch(0.29 0.015 160);
+  --secondary-foreground: oklch(0.97 0.004 160);
+  --muted: oklch(0.29 0.015 160);
+  --muted-foreground: oklch(0.78 0.01 160);
+  --accent: oklch(0.31 0.018 160);
+  --accent-foreground: oklch(0.97 0.004 160);
+  --border: oklch(1 0 0 / 13%);
+  --input: oklch(1 0 0 / 20%);
+  --ring: oklch(0.74 0.17 150);
+  --destructive: oklch(0.72 0.17 25);
   --standby: oklch(0.8 0.15 72);
   --standby-foreground: oklch(0.25 0.05 60);
-  --highlight: oklch(0.86 0.15 100);
-  --highlight-foreground: oklch(0.18 0.012 260);
+  --highlight: oklch(0.87 0.17 95);
+  --highlight-foreground: oklch(0.2 0.01 160);
+  --placa: oklch(0.42 0.12 152);
+  --placa-foreground: oklch(1 0 0);
+  --placa-muted: oklch(0.9 0.04 150);
   --rev-blue: oklch(0.32 0.06 240);
   --rev-pink: oklch(0.33 0.07 5);
   --rev-yellow: oklch(0.36 0.07 100);
@@ -121,10 +128,10 @@
   --rev-magenta-ink: oklch(0.8 0.13 335);
   --rev-coral-ink: oklch(0.8 0.12 28);
   --rev-slate-ink: oklch(0.82 0.02 260);
-  --chart-1: oklch(0.74 0.12 240);
-  --chart-2: oklch(0.75 0.14 8);
-  --chart-3: oklch(0.78 0.14 152);
-  --chart-4: oklch(0.82 0.14 78);
+  --chart-1: oklch(0.74 0.17 150);
+  --chart-2: oklch(0.72 0.12 250);
+  --chart-3: oklch(0.75 0.15 50);
+  --chart-4: oklch(0.87 0.17 95);
   --timeline-slide: #3987e5;
   --timeline-question: #d95926;
   color-scheme: dark;
@@ -154,6 +161,13 @@
   --color-standby-foreground: var(--standby-foreground);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-placa: var(--placa);
+  --color-placa-foreground: var(--placa-foreground);
+  --color-placa-muted: var(--placa-muted);
   --color-rev-blue: var(--rev-blue);
   --color-rev-pink: var(--rev-pink);
   --color-rev-yellow: var(--rev-yellow);
@@ -193,8 +207,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-overpass), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {

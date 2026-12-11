@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 import { LOGO_PATH } from "@/components/logo";
 
 // Ícones do suplemento do PowerPoint (o manifesto pede 32 e 64 px). Mesmo desenho de app/icon.tsx.
-const BLUE = "#245fd4";
+const PLACA = "#006e33";
 const SIZES = new Set([32, 64, 80]);
 
 export async function GET(_request: Request, context: { params: Promise<{ size: string }> }) {
@@ -18,7 +18,7 @@ export async function GET(_request: Request, context: { params: Promise<{ size: 
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: BLUE,
+          background: PLACA,
           borderRadius: px * (8 / 28),
         }}
       >

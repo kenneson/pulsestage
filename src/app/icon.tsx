@@ -1,10 +1,10 @@
 import { ImageResponse } from "next/og";
 import { LOGO_PATH } from "@/components/logo";
 
-// Ícones do app: o símbolo da marca (pulso branco no azul acadêmico, o `--primary` claro).
+// Ícones do app: o símbolo da marca (pulso branco sobre o verde de placa, como uma placa de orientação).
 // 32: aba do navegador. 192/512: instalação (manifest). maskable: o Android recorta em círculo ou gota,
-// então o azul vai até a borda e o símbolo fica dentro da zona segura (80% centrais).
-const BLUE = "#245fd4";
+// então o verde vai até a borda e o símbolo fica dentro da zona segura (80% centrais).
+const PLACA = "#006e33";
 const ICONS = [
   { id: "32", px: 32, maskable: false },
   { id: "192", px: 192, maskable: false },
@@ -30,7 +30,7 @@ export default async function Icon({ id }: { id: Promise<string | number> }) {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: BLUE,
+          background: PLACA,
           borderRadius: icon.maskable ? 0 : icon.px * (8 / 28),
         }}
       >

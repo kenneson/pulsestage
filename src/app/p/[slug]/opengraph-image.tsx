@@ -12,9 +12,8 @@ export const contentType = "image/png";
 export const alt = "PulseStage";
 
 // Cores fixas da identidade (azul-marinho, azul acadêmico e amarelo marca-texto).
-const NAVY = "#0d1324";
-const BLUE = "#7aa2ff";
-const YELLOW = "#f4e04d";
+const PAINEL = "#141a16";
+const SINAL = "#f7d22a";
 
 export default async function OpenGraphImage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -40,29 +39,29 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ slu
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 72,
-          background: NAVY,
+          background: PAINEL,
           color: "white",
           fontFamily: "sans-serif",
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, fontWeight: 700 }}>
-          <div style={{ width: 44, height: 44, borderRadius: 10, background: BLUE, display: "flex" }} />
+          <div style={{ width: 44, height: 44, borderRadius: 10, background: SINAL, display: "flex" }} />
           PulseStage
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.05, letterSpacing: -2 }}>{name}</div>
-          {profile?.headline ? <div style={{ fontSize: 34, color: "#c9d3ea", lineHeight: 1.3 }}>{profile.headline}</div> : null}
+          {profile?.headline ? <div style={{ fontSize: 34, color: "#b2b9b5", lineHeight: 1.3 }}>{profile.headline}</div> : null}
           {profile && profile.topics.length > 0 ? (
             <div style={{ display: "flex", flexWrap: "wrap", gap: 12 }}>
               {profile.topics.slice(0, 4).map((topic) => (
-                <div key={topic} style={{ background: YELLOW, color: NAVY, borderRadius: 999, padding: "6px 20px", fontSize: 26, fontWeight: 600 }}>
+                <div key={topic} style={{ background: SINAL, color: PAINEL, borderRadius: 999, padding: "6px 20px", fontSize: 26, fontWeight: 600 }}>
                   {topic}
                 </div>
               ))}
             </div>
           ) : null}
         </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: BLUE, fontWeight: 600 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: 30, color: SINAL, fontWeight: 600 }}>
           {facts.length > 0 ? t("verified", { facts: facts.join(" · ") }) : t("profile")}
         </div>
       </div>

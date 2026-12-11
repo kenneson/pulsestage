@@ -25,8 +25,8 @@ test("contraste WCAG: preto × branco = 21, cor igual = 1", () => {
 
 test("texto sobre a cor: branco nas cores escuras, escuro nas claras", () => {
   assert.equal(brandForeground("#245fd4"), "#ffffff");
-  assert.equal(brandForeground("#ffd400"), "#0d1324");
-  assert.equal(brandForeground("#00ff88"), "#0d1324");
+  assert.equal(brandForeground("#ffd400"), "#121714");
+  assert.equal(brandForeground("#00ff88"), "#121714");
 });
 
 test("diagnóstico: amarelo some no fundo claro, azul-marinho some no escuro", () => {

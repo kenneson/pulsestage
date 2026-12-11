@@ -63,9 +63,9 @@
     "color": "Cor principal",
     "colorPicker": "Escolher a cor principal",
     "colorSaved": "Cor da sua marca",
-    "colorDefault": "Sem cor própria: as sessões usam o azul do PulseStage.",
+    "colorDefault": "Sem cor própria: as sessões usam o verde do PulseStage.",
     "saveColor": "Salvar cor",
-    "resetColor": "Voltar ao azul padrão",
+    "resetColor": "Voltar ao verde padrão",
     "where": "A marca aparece nas sessões com “Usar minha marca” ligado (vem ligado nas sessões novas). O painel continua com as cores do PulseStage.",
     "check": {
       "textWhite": "Texto branco sobre a cor: contraste de {ratio}:1.",
@@ -95,7 +95,7 @@
       "logoSaved": "Logo salvo.",
       "logoRemoved": "Logo removido.",
       "colorSaved": "Cor salva.",
-      "colorRemoved": "As sessões voltam ao azul padrão."
+      "colorRemoved": "As sessões voltam ao verde padrão."
     },
     "errors": {
       "notImage": "Escolha uma imagem PNG, JPG ou WebP.",

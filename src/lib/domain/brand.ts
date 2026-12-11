@@ -11,10 +11,10 @@ export const BRAND_LOGO_SIZE = 400;
 export const BRAND_LOGO_MAX_BYTES = 512 * 1024;
 export const BRAND_LOGO_TYPES = ["image/webp", "image/png"] as const;
 
-/** Fundos do app (os mesmos do `themeColor` do layout raiz): claro e azul-marinho. */
-export const SURFACE_LIGHT = "#f8f9fc";
-export const SURFACE_DARK = "#0d1324";
-const INK_DARK = "#0d1324";
+/** Fundos do app (os mesmos do `themeColor` do layout raiz): claro e escuro de painel. */
+export const SURFACE_LIGHT = "#f9fafa";
+export const SURFACE_DARK = "#141a16";
+const INK_DARK = "#121714";
 const INK_LIGHT = "#ffffff";
 
 /** Texto: 4,5:1. Abaixo de 3:1, nem botão nem borda se distinguem do fundo. */

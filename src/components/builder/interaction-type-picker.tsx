@@ -8,18 +8,8 @@ import { TYPE_PAPER } from "@/components/interaction-type-tag";
 import { Button } from "@/components/ui/button";
 import { PlusIcon, XIcon } from "@/components/icons";
 
-/** Os 12 tipos em grupos (organização da tela; a ordem dentro do grupo é a de uso mais comum). */
-export const TYPE_GROUPS = [
-  { id: "opinion", types: ["multiple_choice", "rating", "ranking", "points_100", "matrix_2x2"] },
-  { id: "open", types: ["word_cloud", "open_text", "pin_image"] },
-  { id: "competition", types: ["quiz", "quiz_text", "guess_number"] },
-  { id: "content", types: ["content"] },
-] as const satisfies readonly { id: string; types: readonly InteractionType[] }[];
-
-// Tipo novo sem grupo não compila (some da escolha de tipo).
-type Ungrouped = Exclude<InteractionType, (typeof TYPE_GROUPS)[number]["types"][number]>;
-const everyTypeGrouped: [Ungrouped] extends [never] ? true : false = true;
-void everyTypeGrouped;
+export { TYPE_GROUPS } from "@/lib/domain/type-groups";
+import { TYPE_GROUPS } from "@/lib/domain/type-groups";
 
 /**
  * Botões de tipo de pergunta com a descrição visível (title/tooltip não funciona no toque), em grupos.
@@ -40,7 +30,7 @@ export function InteractionTypePicker({
       {TYPE_GROUPS.map((group) => (
         <section key={group.id} aria-labelledby={`type-group-${group.id}`} className="flex flex-col gap-2">
           <h3 id={`type-group-${group.id}`} className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            <span className="text-sm font-semibold text-muted-foreground">
               {tGroups(`${group.id}.title`)}
             </span>
             <span className="text-xs text-muted-foreground">{tGroups(`${group.id}.hint`)}</span>

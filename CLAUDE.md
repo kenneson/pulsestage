@@ -12,12 +12,15 @@
 - Confirmações usam `useConfirm()` (`components/ui/confirm-dialog.tsx`, `<dialog>` nativo), nunca `window.confirm`.
 - `/privacidade` descreve cookies, IA e retenção: atualize-a ao mudar o que é coletado ou enviado à IA.
 - `/dashboard/guia` cita os rótulos reais dos botões: ao renomear um botão ou mudar um fluxo, atualize o guia.
-- Identidade visual "Campus" (desde 2026-10-12, substitui "Roteiro com deixas"): universitária e corporativa, acolhedora
-  para escolas. Fatos do produto em `PRODUCT.md`, sistema visual em `DESIGN.md`, contrato da landing em
-  `.impeccable/surfaces/`. Azul acadêmico = ação e ao vivo (primary), âmbar = atenção (`standby`), amarelo = marca-texto;
-  cores `rev-*` = uma por tipo de interação (`components/interaction-type-tag.tsx`). Fontes: Plus Jakarta Sans
-  (`font-display`) para títulos, numerais e códigos; Geist para interface. Escuro em azul-marinho. Não inventar
-  depoimentos, logos ou números na landing.
+- Identidade visual "Placa de sinalização" (desde 2026-12-11, substitui "Campus"; escolhida com o impeccable): a interface
+  diz para onde ir em um segundo, como uma placa de orientação. Fatos do produto em `PRODUCT.md`, sistema visual em
+  `DESIGN.md` (+ `.impeccable/design.json`), contrato da landing em `.impeccable/surfaces/`. Verde de placa = ação e ao vivo
+  (primary, também `placa`), amarelo de sinal = destaque (`highlight`), âmbar = atenção (`standby`); cores `rev-*` = uma
+  por tipo de interação (`components/interaction-type-tag.tsx`). Fonte única: Overpass (desenhada a partir das placas de
+  estrada; pesos altos em `font-display` para títulos, números e códigos). Escuro = painel de estação quase preto (também o
+  telão). Assinaturas: a placa verde com borda branca embutida (hero e chamada final da landing, código de entrada no
+  telão) e a linha de metrô (etapas da sessão: trecho cheio = feito, tracejado = falta). Divisões por linhas, não por
+  sombras; nada de rótulos em caixa alta acima de títulos. Não inventar depoimentos, logos ou números na landing.
 - Deploy na Vercel feito; `npm test` cobre os módulos puros de `lib/domain/`.
 - **Pesquisas pós-evento por modelo** (migration `20261003000000_survey_templates.sql`, já aplicada) substituem o
   formulário fixo das seções 0.5 e 32 do PROMPT.md. Modelos em `survey_templates` (plataforma: `owner_id` null + slug;
@@ -94,11 +97,12 @@
 - **URL pública** (`lib/domain/app-url.ts`, usada em `lib/env.ts`): QR Code e links usam `NEXT_PUBLIC_APP_URL`, mas um
   endereço `*.vercel.app` de deploy/branch (protegido por login da Vercel) é trocado pelo domínio de produção
   (`VERCEL_PROJECT_PRODUCTION_URL`); sem `https://`, completa.
-- **Landing** (`src/app/page.tsx`, contrato em `.impeccable/surfaces/`): manchete na largura toda e palco de demonstração
-  (`components/landing/stage-demo.tsx`, 4 cenas simuladas: enquete, nuvem, quiz e ranking, sorteio; texto do telão em
-  `cqw` para escalar com a tela). Seções de slides e de gamificação/sorteio; exemplos do relatório e da conversa com
-  a IA em `components/landing/report-preview.tsx` e `ai-chat-preview.tsx` (o relatório espelha o analytics: confiança
-  geral e prioridade por recomendação). Só fatos do produto, nunca números de uso.
+- **Landing** (`src/app/page.tsx`, contrato em `.impeccable/surfaces/`): curta (sete partes). Placa verde com a manchete e
+  duas saídas reais ("Criar minha sessão grátis" e o campo do código, `JoinCodeForm tone="sign"`), palco de demonstração
+  (`components/landing/stage-demo.tsx`, enquete, nuvem, quiz e ranking, sorteio; dados simulados), "Como funciona" como
+  linha de metrô de três paradas, "Para quem" como diretório (universidades, escolas, empresas e eventos), recursos (os 12
+  tipos como linhas e estações, de `lib/domain/type-groups.ts`, e seis extras), relatório (`report-preview.tsx`),
+  perguntas frequentes e placa final. Só fatos do produto, nunca números de uso.
 - **Perfil público e diretório** (migration `20261014000000_speaker_profiles.sql`): colunas de perfil público em `profiles`
   (`public_enabled`, `public_slug`, título, temas, cidade/UF, formatos, públicos, experiência declarada, links e as opções
   `contact_enabled/show_ratings/promote_on_survey`), `sessions.public_listed` e `contact_requests` (gravada só pelo servidor).
@@ -178,7 +182,7 @@
   devolve acertou, pontos, resposta certa e a posição da própria pessoa (`rankQuiz`/`standingIn`, ranking em memória
   por 5 s em `lib/data/quiz-result.ts`). A tela de resultado fica até a próxima pergunta.
 - **Celular estilo app** (abaixo de 768 px): painel com barra superior fixa e barra de abas embaixo
-  (`components/dashboard/mobile-nav.tsx`: Visão geral, Sessões, Nova sessão, Pesquisas e "Mais", que abre uma folha com o
+  (`components/dashboard/mobile-nav.tsx`: Início, Sessões, Nova sessão, Pesquisas e "Mais", que abre uma folha com o
   resto do menu, idioma, tema e sair); a barra lateral só aparece a partir de `md`. Confirmações e diálogos viram folhas
   inferiores; botões, campos e abas com 44 px de toque; sala ao vivo com "Anterior/Próxima" fixos no rodapé. PWA:
   `app/manifest.ts`, `app/icon.tsx`, `app/apple-icon.tsx`, `favicon.ico`. **Regra:** ajuste de celular só com `max-md:`/

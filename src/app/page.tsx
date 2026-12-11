@@ -8,95 +8,75 @@ import { ThemeToggle } from "@/components/theme";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import { StageDemo } from "@/components/landing/stage-demo";
 import { ReportPreview } from "@/components/landing/report-preview";
-import { AiChatPreview } from "@/components/landing/ai-chat-preview";
 import { JoinCodeForm } from "@/components/join-code-form";
-import { ShapeGlyph, shapeBg } from "@/components/option-shape";
-import { CheckIcon } from "@/components/icons";
+import { TYPE_PAPER, TypeTag } from "@/components/interaction-type-tag";
+import {
+  BarChartIcon,
+  GiftIcon,
+  GlobeIcon,
+  MessageQuestionIcon,
+  PresentationIcon,
+  QrCodeIcon,
+  ShieldIcon,
+  SparklesIcon,
+} from "@/components/icons";
 import { MAX_PARTICIPANTS_PER_SESSION } from "@/lib/domain/session";
+import { TYPE_GROUPS } from "@/lib/domain/type-groups";
 import { formatInt } from "@/lib/format";
 import { IntlProvider } from "@/i18n/provider";
 import { getPublicHref, localeAlternates, ogLocale } from "@/i18n/seo";
 
-// Textos em messages/<idioma>/landing.json; aqui ficam só a ordem, as cores e os dados simulados.
+// Placa de sinalização: a página diz para onde ir em um segundo. Textos em messages/<idioma>/landing.json;
+// aqui ficam a ordem, as cores e os dados de exemplo.
 
-const STEPS = ["create", "join", "learn"] as const;
+const STOPS = ["create", "join", "result"] as const;
 
-// Cada tipo de pergunta tem a sua cor em todo o produto (papel de revisão do roteiro).
-const QUESTION_TYPES = [
-  { paper: "bg-rev-blue", type: "multiple_choice" },
-  { paper: "bg-rev-pink", type: "rating" },
-  { paper: "bg-rev-yellow", type: "word_cloud" },
-  { paper: "bg-rev-green", type: "open_text" },
-  { paper: "bg-rev-gold", type: "quiz" },
-  { paper: "bg-rev-violet", type: "ranking" },
+// Diretório de quem usa: uma cor de linha por público.
+const AUDIENCES = [
+  { id: "universities", line: "bg-chart-2" },
+  { id: "schools", line: "bg-highlight" },
+  { id: "companies", line: "bg-primary" },
 ] as const;
 
-// Recursos que valem a sessão inteira, fora do roteiro.
-const AUDIENCE_TOOLS = ["questions", "reactions", "safe"] as const;
+const EXTRAS = [
+  { id: "slides", icon: PresentationIcon },
+  { id: "questions", icon: MessageQuestionIcon },
+  { id: "raffle", icon: GiftIcon },
+  { id: "ai", icon: SparklesIcon },
+  { id: "languages", icon: GlobeIcon },
+  { id: "safe", icon: ShieldIcon },
+] as const;
 
-const HERO_FACTS = ["qr", "slides", "quiz"] as const;
+const FAQ = ["app", "price", "slides", "schools", "capacity", "data"] as const;
 
-// Uma faixa de deck: slides (escuros, como no telão) e perguntas no papel do seu tipo.
-type DeckText = "opening" | "whatChanges" | "inPractice" | "risks" | "nextSteps" | "thanks";
-const DECK: (
-  | { kind: "slide"; n: number; title: DeckText }
-  | { kind: "question"; paper: string; type: "poll" | "cloud" | "quiz" }
-)[] = [
-  { kind: "slide", n: 1, title: "opening" },
-  { kind: "question", paper: "bg-rev-blue", type: "poll" },
-  { kind: "slide", n: 2, title: "whatChanges" },
-  { kind: "slide", n: 3, title: "inPractice" },
-  { kind: "question", paper: "bg-rev-yellow", type: "cloud" },
-  { kind: "slide", n: 4, title: "risks" },
-  { kind: "question", paper: "bg-rev-gold", type: "quiz" },
-  { kind: "slide", n: 5, title: "nextSteps" },
-  { kind: "slide", n: 6, title: "thanks" },
-];
-
-const SLIDE_POINTS = ["pdf", "drag", "clicker", "live"] as const;
-
-const GAME_POINTS = ["avatars", "shapes", "speed", "leaderboard", "raffle", "survey"] as const;
-
-const QUIZ_TILES = ["GPT", "Excel", "Linux", "HTML"];
-
-const RANKING = [
-  { avatar: "🦉", name: "Carla", points: 1950, move: "↑2" },
-  { avatar: "🦊", name: "Ana", points: 1820, move: "↓1" },
-  { avatar: "🐼", name: "Bruno", points: 1610, move: "↓1" },
-];
-
-const AUDIENCES = ["universities", "schools", "companies", "events"] as const;
-
-const AI_POINTS = ["slides", "placement", "approval", "analysis"] as const;
-
-const FAQ = ["app", "price", "slides", "raffle", "questions", "schools", "assistants", "languages", "capacity", "export", "data"] as const;
-
-function SectionHeading({ title, children }: { title: string; children: React.ReactNode }) {
+/** Seta de placa (cheia, de haste grossa). Aponta para cima; gire com `rotate-90` para a direita. */
+function SignArrow({ className }: { className?: string }) {
   return (
-    <div className="reveal flex max-w-2xl flex-col gap-4">
-      <h2 className="font-display text-[clamp(1.8rem,3.2vw,2.75rem)] font-bold leading-[1.08] tracking-[-0.02em] text-balance">
-        {title}
-      </h2>
-      <p className="text-lg leading-relaxed text-muted-foreground">{children}</p>
+    <svg viewBox="0 0 24 24" aria-hidden className={cn("shrink-0", className)} fill="currentColor">
+      <path d="M12 1.5 22 11.5h-6.25V22.5h-7.5V11.5H2Z" />
+    </svg>
+  );
+}
+
+/** Placa verde de orientação: campo verde com a borda branca embutida, como na estrada. */
+function Placa({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <div className={cn("rounded-[20px] bg-placa p-[7px] text-placa-foreground max-sm:rounded-[16px] max-sm:p-[5px]", className)}>
+      <div className="rounded-[14px] border-[3px] border-placa-foreground max-sm:rounded-[12px]">{children}</div>
     </div>
   );
 }
 
-function Kbd({ children }: { children: React.ReactNode }) {
+function SectionHeading({ title, lead }: { title: string; lead?: string }) {
   return (
-    <kbd className="inline-grid min-w-7 place-items-center rounded border bg-card px-1.5 pb-0.5 font-display text-sm font-bold text-foreground shadow-[inset_0_-2px_0_var(--border)]">
-      {children}
-    </kbd>
+    <div className="flex max-w-2xl flex-col gap-3">
+      <h2 className="font-display text-[clamp(1.9rem,3.4vw,2.9rem)] font-extrabold leading-[1.05] tracking-[-0.02em] text-balance">
+        {title}
+      </h2>
+      {lead ? <p className="text-lg leading-relaxed text-muted-foreground">{lead}</p> : null}
+    </div>
   );
 }
-
-/** Posição da linha na entrada em sequência do hero (ver .script-line em globals.css). */
-const line = (n: number) => ({ "--line": n }) as React.CSSProperties;
-
-/** Escalona itens lado a lado na revelação por rolagem (ver .reveal em globals.css). */
-const stagger = (i: number) => ({ "--i": i }) as React.CSSProperties;
-
-const paperShadow = "shadow-[0_24px_48px_-32px_color-mix(in_oklch,var(--foreground)_40%,transparent)]";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("landing.meta");
@@ -117,35 +97,25 @@ export default async function Home() {
     getPublicHref(),
   ]);
   const maxParticipants = formatInt(MAX_PARTICIPANTS_PER_SESSION, locale);
-  // Fatos do produto (limites e recursos), não números de uso.
-  const productFacts = [
-    { value: formatInt(0, locale), text: t("facts.apps") },
-    { value: maxParticipants, text: t("facts.participants") },
-    { value: formatInt(6, locale), text: t("facts.types") },
-    { value: formatInt(1, locale), text: t("facts.screen") },
-  ];
+
   return (
     <div className="flex min-h-dvh flex-col">
-      <div className="site-header sticky top-0 z-30">
-        <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-4 max-sm:gap-2 max-sm:py-3 md:px-6">
+      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 max-sm:gap-2 md:px-6">
           <Logo className="shrink-0" />
           <nav className="flex items-center gap-1 sm:gap-2">
             <a href="#como-funciona" className={cn(buttonVariants({ variant: "ghost" }), "hidden md:inline-flex")}>
               {t("nav.howItWorks")}
             </a>
+            <a href="#para-quem" className={cn(buttonVariants({ variant: "ghost" }), "hidden lg:inline-flex")}>
+              {t("nav.audiences")}
+            </a>
             <a href="#recursos" className={cn(buttonVariants({ variant: "ghost" }), "hidden md:inline-flex")}>
               {t("nav.features")}
             </a>
-            <a href="#ia" className={cn(buttonVariants({ variant: "ghost" }), "hidden lg:inline-flex")}>
-              {t("nav.withAi")}
-            </a>
-            <Link href={href("/palestrantes")} className={cn(buttonVariants({ variant: "ghost" }), "hidden md:inline-flex")}>
-              {t("nav.speakers")}
-            </Link>
             {/* No celular o idioma fica só no rodapé: marca, tema e "Criar conta" cabem em 360 px. */}
             <LocaleSwitcher compact className="max-sm:hidden" />
             <ThemeToggle />
-            {/* No celular, "Entrar" fica no hero ("já tenho conta") para caber "Criar conta". */}
             <Link href={href("/login")} className={cn(buttonVariants({ variant: "ghost" }), "hidden sm:inline-flex")}>
               {t("nav.signIn")}
             </Link>
@@ -154,336 +124,186 @@ export default async function Home() {
               <span className="hidden sm:inline">{t("nav.signUp")}</span>
             </Link>
           </nav>
-        </header>
-      </div>
+        </div>
+      </header>
 
       <main className="flex flex-1 flex-col">
-        <section className="mx-auto w-full max-w-6xl px-4 pb-16 pt-6 md:px-6 md:pb-20">
-          <div className="flex flex-col gap-10 rounded-sm bg-card p-6 text-card-foreground max-sm:gap-8 max-sm:p-5 shadow-[0_24px_48px_-28px_color-mix(in_oklch,var(--foreground)_35%,transparent)] dark:border sm:p-10 lg:gap-14 lg:p-14">
-            <h1
-              className="script-line max-w-5xl text-balance font-display text-[clamp(2.4rem,5.6vw,5rem)] font-extrabold leading-[1.02] tracking-[-0.025em]"
-              style={line(0)}
-            >
-              {t.rich("hero.title", {
-                mark: (chunks) => (
-                  <mark className="highlighter box-decoration-clone rounded-md px-1.5 text-highlight-foreground">{chunks}</mark>
-                ),
-              })}
-            </h1>
+        {/* A placa: manchete e as duas saídas (criar a sessão e entrar com o código). */}
+        <section className="mx-auto w-full max-w-6xl px-4 pt-6 md:px-6 md:pt-8">
+          <Placa>
+            <div className="flex flex-col gap-7 px-6 py-8 max-sm:px-4 max-sm:py-6 sm:px-10 sm:py-11 lg:px-14 lg:py-14">
+              <h1 className="max-w-[17ch] font-display text-[clamp(2.3rem,5.6vw,4.9rem)] font-extrabold leading-[1.02] tracking-[-0.02em] text-balance">
+                {t("hero.title")}
+              </h1>
+              <p className="max-w-[52ch] text-lg leading-relaxed text-placa-muted sm:text-xl">{t("hero.lead")}</p>
 
-            <div className="grid gap-8 lg:grid-cols-[1.4fr_1fr] lg:items-end lg:gap-14">
-              <div className="flex flex-col gap-6">
-                <p className="script-line max-w-[58ch] text-lg leading-relaxed text-muted-foreground" style={line(1)}>
-                  {t("hero.lead")}
-                </p>
-                <div className="script-line flex flex-wrap items-center gap-x-5 gap-y-3" style={line(2)}>
-                  <Link href={href("/signup")} className={buttonVariants({ size: "lg", className: "max-sm:w-full" })}>
+              <div className="grid gap-6 border-t-[3px] border-placa-foreground pt-7 md:grid-cols-[1.1fr_1fr] md:gap-0">
+                {/* Saída principal: segue em frente. */}
+                <div className="flex flex-col gap-3 md:pr-8">
+                  <Link
+                    id="hero-cta"
+                    href={href("/signup")}
+                    className="group inline-flex min-h-16 w-fit items-center gap-4 rounded-[12px] bg-white px-5 py-3 font-display text-xl font-extrabold text-placa transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 max-sm:w-full max-sm:text-lg"
+                  >
+                    <SignArrow className="size-7 transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
                     {t("hero.cta")}
                   </Link>
-                  <span className="text-sm text-muted-foreground">
-                    {t.rich("hero.beta", {
-                      link: (chunks) => (
-                        <Link href={href("/login")} className="font-medium text-foreground underline-offset-4 hover:underline max-md:py-2.5">
-                          {chunks}
-                        </Link>
-                      ),
-                    })}
-                  </span>
+                  <p className="text-sm text-placa-muted">
+                    {t("hero.ctaNote")}{" "}
+                    <Link href={href("/login")} className="font-semibold text-placa-foreground underline underline-offset-4 max-md:inline-block max-md:py-2">
+                      {t("hero.signIn")}
+                    </Link>
+                  </p>
+                </div>
+                {/* Saída para quem veio participar: o código da tela. */}
+                <div className="flex flex-col gap-3 max-md:border-t-[3px] max-md:border-placa-foreground max-md:pt-6 md:border-l-[3px] md:border-placa-foreground md:pl-8">
+                  <p className="flex items-center gap-3 font-display text-lg font-bold leading-snug">
+                    <SignArrow className="size-6 rotate-90" />
+                    {t("hero.joinLabel")}
+                  </p>
+                  <JoinCodeForm tone="sign" />
                 </div>
               </div>
-              <ul className="script-line flex flex-col gap-2.5" style={line(3)}>
-                {HERO_FACTS.map((fact) => (
-                  <li key={fact} className="flex items-start gap-2.5">
-                    <CheckIcon className="mt-1 shrink-0 text-primary" />
-                    <span>{t(`hero.facts.${fact}`)}</span>
-                  </li>
-                ))}
-              </ul>
             </div>
+          </Placa>
 
-            <div className="slide-in-right mx-auto w-full max-w-4xl">
-              {/* A área landing não vai ao navegador por padrão: o palco (cliente) recebe só o que usa. */}
-              <IntlProvider namespaces={["common", "domain", "landing"]}>
-                <StageDemo />
-              </IntlProvider>
-            </div>
-
-            <div className="script-line flex flex-col gap-3 border-t border-dashed pt-6 sm:flex-row sm:items-center sm:justify-between" style={line(4)}>
-              <p className="text-sm font-medium">{t("hero.joinPrompt")}</p>
-              <div className="w-full sm:max-w-sm">
-                <JoinCodeForm />
-              </div>
-            </div>
+          <div className="mx-auto mt-12 w-full max-w-4xl max-sm:mt-8">
+            {/* A área landing não vai ao navegador por padrão: o palco (cliente) recebe só o que usa. */}
+            <IntlProvider namespaces={["common", "domain", "landing"]}>
+              <StageDemo />
+            </IntlProvider>
           </div>
         </section>
 
-        {/* Fatos do produto. */}
-        <section aria-label={t("facts.ariaLabel")} className="mx-auto w-full max-w-6xl px-4 pb-16 md:px-6 md:pb-20">
-          <dl className="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-4">
-            {productFacts.map((fact, index) => (
-              <div key={fact.text} className="reveal flex flex-col gap-1 border-t-2 border-foreground pt-4" style={stagger(index)}>
-                <dt className="sr-only">{fact.text}</dt>
-                <dd className="font-display text-[clamp(2.4rem,5vw,3.75rem)] font-bold leading-none tabular-nums">{fact.value}</dd>
-                <dd className="text-muted-foreground">{fact.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        {/* Como funciona: três passos (a ordem importa). */}
-        <section id="como-funciona" className="border-t">
+        {/* Como funciona: uma linha com três paradas (a ordem importa). */}
+        <section id="como-funciona" className="mt-16 border-t md:mt-24">
           <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-20 md:px-6 md:py-24">
-            <SectionHeading title={t("steps.title")}>{t("steps.lead")}</SectionHeading>
-            <ol className="grid gap-10 md:grid-cols-3 md:gap-8">
-              {STEPS.map((step, index) => (
-                <li key={step} className="reveal flex flex-col gap-3 border-t-2 border-foreground pt-5" style={stagger(index)}>
-                  <span className="font-display text-5xl font-bold leading-none tabular-nums" aria-hidden>
+            <SectionHeading title={t("howItWorks.title")} lead={t("howItWorks.lead")} />
+            <ol className="relative grid gap-12 md:grid-cols-3 md:gap-8">
+              <span
+                aria-hidden
+                className="absolute bottom-6 left-[13px] top-6 w-[6px] rounded-full bg-primary md:bottom-auto md:left-6 md:right-6 md:top-[13px] md:h-[6px] md:w-auto"
+              />
+              {STOPS.map((stop, index) => (
+                <li key={stop} className="relative flex flex-col gap-3 pl-14 md:pl-0 md:pt-16">
+                  <span
+                    aria-hidden
+                    className="absolute left-0 top-0 grid size-8 place-items-center rounded-full border-[6px] border-primary bg-background font-display text-sm font-extrabold"
+                  >
                     {index + 1}
                   </span>
-                  <h3 className="text-xl font-semibold">{t(`steps.${step}.title`)}</h3>
-                  <p className="leading-relaxed text-muted-foreground">{t(`steps.${step}.text`)}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Tipos de pergunta. */}
-        <section className="border-t bg-muted/40">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
-            <div className="flex flex-col gap-10">
-              <SectionHeading title={t("questionTypes.title")}>{t("questionTypes.lead")}</SectionHeading>
-              <dl className="flex flex-col gap-5">
-                {AUDIENCE_TOOLS.map((tool, index) => (
-                  <div key={tool} className="reveal flex flex-col gap-1 border-t pt-4" style={stagger(index)}>
-                    <dt className="font-display text-lg font-bold">{t(`audienceTools.${tool}.title`)}</dt>
-                    <dd className="leading-relaxed text-muted-foreground">{t(`audienceTools.${tool}.text`)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
-            <ol className="flex flex-col">
-              {QUESTION_TYPES.map((item, index) => (
-                <li
-                  key={item.type}
-                  className={cn(
-                    "reveal-page group relative -mt-2 first:mt-0 rounded-sm px-5 pb-5 pt-4 text-rev-foreground shadow-[0_10px_24px_-18px_color-mix(in_oklch,var(--foreground)_45%,transparent)] transition-transform duration-200 ease-out hover:-translate-y-1 dark:border dark:border-foreground/10",
-                    item.paper,
-                  )}
-                  style={{ marginLeft: `${index * 0.75}rem`, zIndex: QUESTION_TYPES.length - index }}
-                >
-                  <h3 className="font-display text-xl font-bold">{tDomain(`interactionTypes.${item.type}.label`)}</h3>
-                  <p className="mt-1 max-w-[52ch] text-sm leading-relaxed">{t(`questionTypes.${item.type}.text`)}</p>
-                  <p className="mt-2 font-display text-sm italic opacity-80">
-                    {t("questionTypes.example", { text: t(`questionTypes.${item.type}.example`) })}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        {/* Slides e perguntas na mesma sequência. */}
-        <section id="recursos" className="border-t">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
-            <div className="flex flex-col gap-8">
-              <SectionHeading title={t("slides.title")}>{t("slides.lead")}</SectionHeading>
-              <ul className="reveal flex flex-col gap-4 leading-relaxed">
-                {SLIDE_POINTS.map((point) => (
-                  <li key={point} className="flex items-start gap-2.5">
-                    <CheckIcon className="mt-1 shrink-0 text-primary" />
-                    <span>{t(`slides.points.${point}`)}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <figure className={cn("reveal flex flex-col gap-6 self-center rounded-sm bg-card p-6 dark:border sm:p-8", paperShadow)}>
-              <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3" aria-label={t("slides.deckLabel")}>
-                {DECK.map((item, index) =>
-                  item.kind === "slide" ? (
-                    <li key={`s${item.n}`} className="flex flex-col gap-1.5">
-                      <span className="dark flex aspect-video flex-col justify-between rounded-sm border bg-background p-2 text-foreground">
-                        <span className="text-xs font-semibold leading-tight">{t(`slides.deck.${item.title}`)}</span>
-                        <span aria-hidden className="flex flex-col gap-1">
-                          <span className="h-0.5 w-3/4 rounded-full bg-foreground/30" />
-                          <span className="h-0.5 w-1/2 rounded-full bg-foreground/30" />
-                        </span>
+                  <h3 className="font-display text-2xl font-extrabold leading-tight">{t(`howItWorks.${stop}.title`)}</h3>
+                  <p className="max-w-[40ch] leading-relaxed text-muted-foreground">{t(`howItWorks.${stop}.text`)}</p>
+                  {stop === "create" ? (
+                    <div className="mt-2 flex flex-wrap gap-1.5" aria-hidden>
+                      <TypeTag type="multiple_choice" />
+                      <TypeTag type="word_cloud" />
+                      <TypeTag type="quiz" />
+                    </div>
+                  ) : stop === "join" ? (
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      <span className="inline-flex items-center gap-2.5 rounded-[10px] border-2 border-foreground px-3 py-1.5">
+                        <QrCodeIcon width={22} height={22} />
+                        <span className="font-display text-xl font-extrabold tracking-[0.12em]">IA2026</span>
                       </span>
-                      <span className="font-display text-xs text-muted-foreground">{t("slides.slideNumber", { n: item.n })}</span>
-                    </li>
+                      <span className="text-sm text-muted-foreground">{t("howItWorks.join.noApp")}</span>
+                    </div>
                   ) : (
-                    <li key={`q${index}`} className="flex flex-col gap-1.5">
-                      <span className={cn("flex aspect-video flex-col justify-between rounded-sm p-2 text-rev-foreground", item.paper)}>
-                        <span className="font-display text-[0.65rem] font-bold uppercase tracking-wider">
-                          {item.type === "poll"
-                            ? tDomain("interactionTypes.multiple_choice.label")
-                            : item.type === "cloud"
-                              ? t("slides.deck.cloudType")
-                              : tDomain("interactionTypes.quiz.label")}
-                        </span>
-                        <span className="text-xs font-medium leading-tight">{t(`slides.deck.${item.type}Question`)}</span>
+                    <div className="mt-2 flex items-center gap-3" aria-hidden>
+                      <span className="flex w-28 flex-col gap-1">
+                        <span className="h-2 w-full rounded-full bg-chart-1" />
+                        <span className="h-2 w-3/4 rounded-full bg-chart-2" />
+                        <span className="h-2 w-1/2 rounded-full bg-chart-3" />
                       </span>
-                      <span className="font-display text-xs text-muted-foreground">{t("slides.question")}</span>
-                    </li>
-                  ),
-                )}
-              </ol>
-              <figcaption className="flex flex-wrap items-center gap-3 border-t border-dashed pt-4 text-sm text-muted-foreground">
-                <span className="flex items-center gap-1.5">
-                  {t.rich("slides.advance", { kbd: (chunks) => <Kbd>{chunks}</Kbd> })}
-                </span>
-                <span aria-hidden className="max-sm:hidden">·</span>
-                <span>{t("slides.reorder")}</span>
-              </figcaption>
-            </figure>
+                      <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                        <BarChartIcon />
+                        {t("howItWorks.result.report")}
+                      </span>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
-        {/* Gamificação e sorteio. */}
-        <section className="border-t bg-muted/40">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-20 md:px-6 md:py-24">
-            <SectionHeading title={t("game.title")}>{t("game.lead")}</SectionHeading>
-
-            <div className="grid gap-6 lg:grid-cols-3">
-              {/* Celular: alternativas com forma e cor. */}
-              <div className={cn("reveal flex flex-col gap-3 rounded-sm bg-card p-5 dark:border", paperShadow)} style={stagger(0)}>
-                <p className="font-semibold leading-snug">{t("game.quizQuestion")}</p>
-                <div className="grid grid-cols-2 gap-2" aria-hidden>
-                  {QUIZ_TILES.map((label, i) => (
-                    <span
-                      key={label}
-                      className={cn(
-                        "flex min-h-14 items-center gap-2 rounded-lg px-3 font-semibold text-white",
-                        shapeBg(i),
-                        i === 0 && "ring-4 ring-foreground ring-offset-2 ring-offset-card",
-                      )}
-                    >
-                      <ShapeGlyph index={i} className="size-5 text-white" />
-                      {label}
-                    </span>
-                  ))}
-                </div>
-                <p className="rounded-md bg-primary/15 py-2 text-center text-sm font-semibold text-primary">
-                  {t("game.correct", { points: formatInt(950, locale) })}
-                </p>
-                <p className="mt-auto text-xs text-muted-foreground">{t("game.onPhone")}</p>
-              </div>
-
-              {/* Telão: ranking. */}
-              <div className="reveal dark flex flex-col gap-3 rounded-sm border bg-background p-5 text-foreground" style={stagger(1)}>
-                <p className="text-center text-lg font-semibold">{t("game.leaderboard")}</p>
-                <ol className="flex flex-col gap-2">
-                  {RANKING.map((r, i) => (
-                    <li
-                      key={r.name}
-                      className={cn("flex items-center gap-3 rounded-md px-3 py-2", i === 0 ? "bg-primary/20" : "bg-muted")}
-                    >
-                      <span className="w-6 font-display font-bold tabular-nums">{t("game.place", { n: i + 1 })}</span>
-                      <span aria-hidden className="text-xl leading-none">
-                        {r.avatar}
-                      </span>
-                      <span className="flex-1 font-semibold">{r.name}</span>
-                      <span className="text-xs text-muted-foreground tabular-nums">{r.move}</span>
-                      <span className="font-display font-bold tabular-nums">{formatInt(r.points, locale)}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-auto text-xs text-muted-foreground">{t("game.onScreen")}</p>
-              </div>
-
-              {/* Sorteio. */}
-              <div className="reveal dark flex flex-col items-center gap-3 rounded-sm border bg-background p-5 text-center text-foreground" style={stagger(2)}>
-                <p className="text-sm text-muted-foreground">{t("game.drawing", { prize: t("game.prize") })}</p>
-                <span className="rounded-xl border-4 border-dashed border-primary px-6 font-display text-6xl font-bold leading-tight text-primary tabular-nums">
-                  042
-                </span>
-                <p className="flex items-center gap-2 text-lg font-semibold">
-                  <span aria-hidden className="text-2xl leading-none">
-                    🦉
-                  </span>
-                  {t("game.winner", { name: "Carla" })}
-                </p>
-                <p className="mt-auto text-xs text-muted-foreground">{t("game.onScreen")}</p>
-              </div>
-            </div>
-
-            <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
-              {GAME_POINTS.map((point, index) => (
-                <div key={point} className="reveal flex flex-col gap-1 border-t pt-4" style={stagger(index % 3)}>
-                  <dt className="font-display text-lg font-bold">{t(`game.points.${point}.title`)}</dt>
-                  <dd className="leading-relaxed text-muted-foreground">{t(`game.points.${point}.text`)}</dd>
+        {/* Para quem: um diretório, como o painel de um prédio. */}
+        <section id="para-quem" className="border-t bg-muted/60">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 py-20 md:px-6 md:py-24">
+            <SectionHeading title={t("audiences.title")} />
+            <dl className="divide-y border-y-2 border-foreground">
+              {AUDIENCES.map((audience) => (
+                <div key={audience.id} className="grid gap-2 py-6 md:grid-cols-[minmax(0,22rem)_1fr] md:items-baseline md:gap-10">
+                  <dt className="flex items-center gap-3 font-display text-xl font-extrabold">
+                    <span aria-hidden className={cn("size-4 shrink-0 rounded-[4px]", audience.line)} />
+                    {t(`audiences.${audience.id}.who`)}
+                  </dt>
+                  <dd className="max-w-[60ch] text-lg leading-relaxed text-muted-foreground max-md:pl-7">
+                    {t(`audiences.${audience.id}.text`)}
+                  </dd>
                 </div>
               ))}
             </dl>
           </div>
         </section>
 
-        {/* IA: Claude, ChatGPT e outros assistentes via MCP. */}
-        <section id="ia" className="border-t">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[5fr_6fr] lg:items-center lg:gap-16">
-            <div className="flex flex-col gap-8">
-              <SectionHeading title={t("ai.title")}>{t("ai.lead")}</SectionHeading>
-              <dl className="grid gap-x-8 gap-y-6 sm:grid-cols-2">
-                {AI_POINTS.map((point, index) => (
-                  <div key={point} className="reveal flex flex-col gap-1 border-t pt-4" style={stagger(index % 2)}>
-                    <dt className="font-display text-lg font-bold">{t(`ai.points.${point}.title`)}</dt>
-                    <dd className="leading-relaxed text-muted-foreground">{t(`ai.points.${point}.text`)}</dd>
+        {/* Recursos: os tipos de pergunta como linhas e estações; o resto numa lista curta. */}
+        <section id="recursos" className="border-t">
+          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-20 md:px-6 md:py-24">
+            <SectionHeading title={t("features.title")} lead={t("features.lead")} />
+            <div className="flex flex-col divide-y border-y">
+              {TYPE_GROUPS.map((group) => (
+                <div key={group.id} className="grid gap-4 py-6 md:grid-cols-[12rem_1fr] md:items-center md:gap-8">
+                  <h3 className="font-display text-lg font-extrabold">{t(`features.groups.${group.id}`)}</h3>
+                  {/* A linha passa por trás das estações (no computador); os rótulos a cobrem com o fundo da página. */}
+                  <ol className="relative flex flex-wrap gap-x-7 gap-y-3 lg:w-fit lg:flex-nowrap lg:before:absolute lg:before:left-2 lg:before:right-0 lg:before:top-1/2 lg:before:h-[4px] lg:before:-translate-y-1/2 lg:before:rounded-full lg:before:bg-foreground">
+                    {group.types.map((type) => (
+                      <li key={type} className="relative flex items-center gap-2.5 lg:bg-background lg:pr-3">
+                        <span aria-hidden className={cn("size-4 shrink-0 rounded-full border-[3px] border-foreground", TYPE_PAPER[type])} />
+                        <span className="font-medium">{tDomain(`interactionTypes.${type}.label`)}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ))}
+            </div>
+            <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+              {EXTRAS.map((extra) => (
+                <li key={extra.id} className="flex gap-4">
+                  <extra.icon width={22} height={22} className="mt-0.5 shrink-0 text-primary" />
+                  <div className="flex flex-col gap-1">
+                    <h3 className="font-display text-lg font-extrabold leading-snug">{t(`features.extras.${extra.id}.title`)}</h3>
+                    <p className="leading-relaxed text-muted-foreground">{t(`features.extras.${extra.id}.text`)}</p>
                   </div>
-                ))}
-              </dl>
-              <p className="reveal text-sm text-muted-foreground">{t("ai.compat")}</p>
-            </div>
-
-            <AiChatPreview className={paperShadow} />
-          </div>
-        </section>
-
-        {/* Depois: o relatório. */}
-        <section className="border-t">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
-            <div className="flex flex-col gap-6">
-              <SectionHeading title={t("report.title")}>{t("report.lead")}</SectionHeading>
-              <p className="reveal text-sm leading-relaxed text-muted-foreground">{t("report.note")}</p>
-              <p className="reveal text-sm leading-relaxed text-muted-foreground">{t("report.evolution")}</p>
-            </div>
-
-            <ReportPreview className={paperShadow} />
-          </div>
-        </section>
-
-        {/* Para quem é. */}
-        <section className="border-t bg-muted/40">
-          <div className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-4 py-20 md:px-6 md:py-24">
-            <SectionHeading title={t("audiences.title")}>{t("audiences.lead")}</SectionHeading>
-            <dl className="grid gap-10 sm:grid-cols-2 md:gap-8 lg:grid-cols-4">
-              {AUDIENCES.map((a, index) => (
-                <div key={a} className="reveal flex flex-col gap-2 border-t pt-5" style={stagger(index)}>
-                  <dt className="font-display text-xl font-bold">{t(`audiences.${a}.who`)}</dt>
-                  <dd className="leading-relaxed text-muted-foreground">{t(`audiences.${a}.text`)}</dd>
-                </div>
+                </li>
               ))}
-            </dl>
+            </ul>
+          </div>
+        </section>
+
+        {/* Depois da aula: o relatório. */}
+        <section className="border-t bg-muted/60">
+          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
+            <div className="flex flex-col gap-5">
+              <SectionHeading title={t("report.title")} lead={t("report.lead")} />
+              <p className="text-sm leading-relaxed text-muted-foreground">{t("report.note")}</p>
+            </div>
+            <ReportPreview />
           </div>
         </section>
 
         {/* Perguntas frequentes. */}
         <section className="border-t">
-          <div className="mx-auto grid w-full max-w-6xl gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
-            <SectionHeading title={t("faq.title")}>{t("faq.lead")}</SectionHeading>
-            <div className="reveal flex flex-col divide-y rounded-sm bg-card dark:border">
+          <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[2fr_3fr] lg:gap-16">
+            <SectionHeading title={t("faq.title")} />
+            <div className="flex flex-col divide-y border-y-2 border-foreground">
               {FAQ.map((item) => (
-                <details key={item} className="group px-5 py-4 max-md:px-4 max-md:py-1 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold max-md:min-h-11 max-md:py-2.5">
+                <details key={item} className="group py-1 [&_summary::-webkit-details-marker]:hidden">
+                  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 font-display text-lg font-bold leading-snug">
                     {t(`faq.items.${item}.q`)}
-                    <span
-                      aria-hidden
-                      className="grid size-6 shrink-0 place-items-center rounded-full border text-sm transition-transform duration-200 ease-out group-open:rotate-45"
-                    >
-                      +
-                    </span>
+                    <SignArrow className="size-5 rotate-180 text-primary transition-transform duration-200 ease-out group-open:rotate-0" />
                   </summary>
-                  <p className="mt-3 max-w-[60ch] leading-relaxed text-muted-foreground max-md:mb-3 max-md:mt-1">
+                  <p className="mb-4 max-w-[62ch] leading-relaxed text-muted-foreground">
                     {item === "capacity" ? t("faq.items.capacity.a", { max: maxParticipants }) : t(`faq.items.${item}.a`)}
                   </p>
                 </details>
@@ -492,21 +312,29 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* Chamada final: o palco escuro, como o telão. */}
-        <section className="dark border-t bg-background text-foreground">
-          <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-8 px-4 py-24 md:px-6 md:py-32">
-            <h2 className="reveal max-w-4xl font-display text-[clamp(2.6rem,6vw,5.5rem)] font-bold leading-[0.98] tracking-[-0.025em] text-balance">
-              {t("cta.title")}
-            </h2>
-            <p className="reveal max-w-xl text-lg leading-relaxed text-muted-foreground">{t("cta.lead")}</p>
-            <div className="reveal flex flex-wrap items-center gap-4 max-sm:w-full max-sm:flex-col max-sm:items-stretch max-sm:gap-3">
-              <Link href={href("/signup")} className={buttonVariants({ size: "lg" })}>
-                {t("cta.primary")}
-              </Link>
-              <Link href={href("/login")} className={buttonVariants({ size: "lg", variant: "outline" })}>
-                {t("cta.signIn")}
-              </Link>
-            </div>
+        {/* Chamada final: outra placa. */}
+        <section className="border-t">
+          <div className="mx-auto w-full max-w-6xl px-4 py-16 md:px-6 md:py-24">
+            <Placa>
+              <div className="flex flex-col gap-6 px-6 py-10 max-sm:px-4 max-sm:py-8 sm:px-10 lg:px-14 lg:py-14">
+                <h2 className="max-w-[18ch] font-display text-[clamp(2.2rem,5vw,4.25rem)] font-extrabold leading-[1.02] tracking-[-0.02em] text-balance">
+                  {t("cta.title")}
+                </h2>
+                <p className="max-w-xl text-lg leading-relaxed text-placa-muted">{t("cta.lead")}</p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:flex-col max-sm:items-stretch">
+                  <Link
+                    href={href("/signup")}
+                    className="group inline-flex min-h-16 items-center gap-4 rounded-[12px] bg-white px-5 py-3 font-display text-xl font-extrabold text-placa transition-colors hover:bg-white/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/50 max-sm:text-lg"
+                  >
+                    <SignArrow className="size-7 transition-transform duration-200 ease-out group-hover:-translate-y-0.5" />
+                    {t("cta.primary")}
+                  </Link>
+                  <Link href={href("/login")} className="font-semibold underline underline-offset-4 max-sm:py-2 max-sm:text-center">
+                    {t("cta.signIn")}
+                  </Link>
+                </div>
+              </div>
+            </Placa>
           </div>
         </section>
       </main>

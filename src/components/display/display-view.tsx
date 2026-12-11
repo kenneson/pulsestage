@@ -51,8 +51,10 @@ function JoinPanel({ code, joinUrl, size = 260 }: { code: string; joinUrl: strin
           b: (chunks) => <span className="font-semibold text-foreground">{chunks}</span>,
         })}
       </p>
-      {/* O código entra letra a letra, para chamar o olhar de quem vai digitar. */}
-      <p className="font-display text-8xl font-bold tracking-[0.2em] max-md:text-5xl md:[@media(max-height:800px)]:text-7xl" aria-label={code}>
+      {/* O código numa placa verde de orientação, lido do fundo da sala; entra letra a letra para chamar o olhar. */}
+      <div className="rounded-[22px] bg-placa p-[7px] text-placa-foreground max-md:rounded-[16px] max-md:p-[5px]">
+        <div className="rounded-[16px] border-[4px] border-placa-foreground px-10 pb-2 pt-4 max-md:rounded-[12px] max-md:border-[3px] max-md:px-5">
+      <p className="font-display text-8xl font-extrabold tracking-[0.16em] max-md:text-5xl md:[@media(max-height:800px)]:text-7xl" aria-label={code}>
         {Array.from(code).map((char, index) => (
           <m.span
             key={`${index}-${char}`}
@@ -66,6 +68,8 @@ function JoinPanel({ code, joinUrl, size = 260 }: { code: string; joinUrl: strin
           </m.span>
         ))}
       </p>
+        </div>
+      </div>
     </div>
   );
 }

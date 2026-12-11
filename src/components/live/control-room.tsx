@@ -401,7 +401,7 @@ export function ControlRoom({
     <Card>
       <CardHeader className="flex flex-col gap-3">
         <div className="min-w-0">
-          <p className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">{tScreen("now")}</p>
+          <p className="text-sm font-medium text-muted-foreground">{tScreen("now")}</p>
           {screenTitle()}
         </div>
         {screenSwitcher}
@@ -500,7 +500,7 @@ export function ControlRoom({
               <CardHeader className="flex flex-col gap-4">
                 <div className="flex w-full flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">{tScreen("now")}</p>
+                    <p className="text-sm font-medium text-muted-foreground">{tScreen("now")}</p>
                     {screenTitle()}
                   </div>
                   <div

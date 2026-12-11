@@ -89,7 +89,7 @@ export function SelfPacedPanel({
         </div>
 
         <div className="flex flex-col gap-2">
-          <h4 className="font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">{t("questions")}</h4>
+          <h4 className="text-sm font-semibold text-muted-foreground">{t("questions")}</h4>
           {interactions.length === 0 ? <p className="text-sm text-muted-foreground">{t("noQuestions")}</p> : null}
           <ol className="flex flex-col gap-1">
             {interactions.map((interaction) => {

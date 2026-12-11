@@ -36,9 +36,9 @@ export async function ReportPreview({ className }: { className?: string }) {
   const chartValues = new Intl.ListFormat(locale, { type: "conjunction" }).format(PULSE.map((p) => `${Math.round(p.rate * 100)}%`));
 
   return (
-    <article className={cn("reveal flex flex-col gap-8 rounded-sm bg-card p-6 dark:border sm:p-8", className)}>
+    <article className={cn("flex flex-col gap-8 rounded-[14px] border bg-card p-6 sm:p-8", className)}>
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b pb-4">
-        <h3 className="font-display text-lg font-bold uppercase">{t("heading", { title: t("sampleTitle") })}</h3>
+        <h3 className="font-display text-lg font-extrabold">{t("heading", { title: t("sampleTitle") })}</h3>
         <span className="text-xs text-muted-foreground">{t("simulated")}</span>
       </header>
 
@@ -55,7 +55,7 @@ export async function ReportPreview({ className }: { className?: string }) {
             const low = p.rate < 0.6;
             return (
               <g key={p.minute}>
-                <rect className="reveal-bar" x={x - 9} y={100 - h} width="18" height={h} rx="2" fill={low ? "var(--standby)" : "var(--primary)"} />
+                <rect x={x - 9} y={100 - h} width="18" height={h} rx="2" fill={low ? "var(--standby)" : "var(--primary)"} />
                 <text x={x} y={94 - h} textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--foreground)">
                   {Math.round(p.rate * 100)}%
                 </text>

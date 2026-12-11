@@ -95,7 +95,7 @@ export function SurveyStep({
       <div className="flex flex-col gap-4" aria-busy={pending}>
         {groups.map((group) => (
           <fieldset key={group.id} className="flex flex-col gap-2">
-            <legend className="mb-2 font-display text-xs font-bold uppercase tracking-wider text-muted-foreground">{group.label}</legend>
+            <legend className="mb-2 text-sm font-semibold text-muted-foreground">{group.label}</legend>
             {group.items.map((tpl) => (
               <label
                 key={tpl.id}

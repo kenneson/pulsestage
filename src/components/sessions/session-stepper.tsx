@@ -17,9 +17,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 
 /**
- * Linha do tempo da montagem da sessão. Celular: "Etapa 2 de 5 · Slides", barra de progresso e círculos
- * numerados tocáveis (a faixa rola se faltar espaço). Computador: círculos ligados por linhas, com rótulo e
- * estado. Sem sessão (Nova sessão), só o primeiro passo fica ativo.
+ * Linha de metrô da montagem da sessão. Celular: "Etapa 2 de 5 · Slides", barra de progresso e estações
+ * numeradas tocáveis (a faixa rola se faltar espaço). Computador: estações ligadas pela linha, com rótulo e
+ * estado (trecho cheio = feito, tracejado = falta). Sem sessão (Nova sessão), só o primeiro passo fica ativo.
  */
 export function SessionStepper({
   sessionId,
@@ -77,12 +77,13 @@ export function SessionStepper({
             <span
               aria-hidden
               className={cn(
-                "relative z-10 grid size-9 shrink-0 place-items-center rounded-full border-2 font-display text-sm font-bold tabular-nums transition-colors",
+                "relative z-10 grid size-9 shrink-0 place-items-center rounded-full border-[4px] font-display text-sm font-extrabold tabular-nums transition-colors",
+                // Estações da linha: "você está aqui" cheia, feitas com anel cheio, as que faltam tracejadas.
                 isCurrent
-                  ? "border-primary bg-primary text-primary-foreground ring-4 ring-primary/15"
+                  ? "border-primary bg-primary text-primary-foreground ring-4 ring-primary/20"
                   : state === "done"
-                    ? "border-primary bg-primary/10 text-primary"
-                    : "border-border bg-background text-muted-foreground",
+                    ? "border-primary bg-background text-primary"
+                    : "border-dashed border-input bg-background text-muted-foreground",
               )}
             >
               {state === "done" && !isCurrent ? <CheckIcon width={16} height={16} strokeWidth={3} /> : index + 1}
@@ -120,13 +121,13 @@ export function SessionStepper({
             "flex min-h-11 w-full flex-col items-center gap-1.5 rounded-lg px-1 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring md:px-2";
           return (
             <li key={step} className="relative flex min-w-16 flex-1 items-start">
-              {/* Linha de ligação até o próximo passo (preenchida quando este está feito). */}
+              {/* Trecho da linha até a próxima estação: cheio quando esta está feita, tracejado quando falta. */}
               {index < SESSION_STEPS.length - 1 ? (
                 <span
                   aria-hidden
                   className={cn(
-                    "absolute left-[calc(50%+1.5rem)] right-[calc(-50%+1.5rem)] top-[1.35rem] h-0.5",
-                    state === "done" ? "bg-primary/60" : "bg-border",
+                    "absolute left-[calc(50%+1.125rem)] right-[calc(-50%+1.125rem)] top-[calc(1.35rem-2px)]",
+                    state === "done" ? "h-[5px] bg-primary" : "border-t-[4px] border-dashed border-input",
                   )}
                 />
               ) : null}

@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Plataforma web de interação em tempo real para quem apresenta para um público: seis tipos de pergunta (enquete, escala, nuvem de palavras, pergunta aberta, quiz e ranking) respondidos pelo celular, perguntas da plateia e reações, slides em PDF na mesma sequência, resultados ao vivo no projetor, sorteio, pesquisa pós-evento e analytics. Sucesso é o speaker entender o que aconteceu na apresentação e fazer a próxima melhor.
+Plataforma web de interação em tempo real para quem apresenta para um público: doze tipos de pergunta (enquete, escala, ranking, 100 pontos, matriz 2×2, nuvem de palavras, pergunta aberta, marcar na imagem, quiz, quiz de digitar, adivinhe o número e slide de conteúdo) respondidos pelo celular, perguntas da plateia e reações, slides em PDF na mesma sequência, resultados ao vivo no projetor, sorteio, pesquisa pós-evento e analytics. Sucesso é o speaker entender o que aconteceu na apresentação e fazer a próxima melhor.
 
 Conceito central: **Audience → Interaction → Data → Insight → Improvement**.
 Proposta de valor: **“Seu público fala. Você entende. Sua próxima palestra fica melhor.”**
@@ -60,6 +60,7 @@ Não é mais um clone de Mentimeter, Slido ou AhaSlides. A interação ao vivo �
 
 - Nome: PulseStage. Tagline e proposta de valor acima.
 - Tom: profissional, claro, honesto sobre o que os dados significam; sem exagero.
+- Identidade visual "Placa de sinalização" (escolha do dono em 2026-12-11): clara e rápida de ler; nada infantil, nada corporativo frio, nada carregado, nada genérico. Fala com professores, escolas, universidades e empresas com o mesmo peso.
 
 ## Evidence on Hand
 

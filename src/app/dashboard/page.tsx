@@ -4,7 +4,6 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { loadSpeakerHistory } from "@/lib/data/analytics";
 import { getSpeakerProfile } from "@/lib/data/profile";
-import { joinUrl } from "@/lib/env";
 import { average } from "@/lib/domain/metrics";
 import { toSessionStatus } from "@/lib/domain/session";
 import { formatInt, formatPercent, formatScore } from "@/lib/format";
@@ -12,8 +11,7 @@ import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button";
 import { StatCard } from "@/components/dashboard/stat-card";
 import { SessionList } from "@/components/sessions/session-list";
-import { DuplicateSessionButton, StartSessionButton } from "@/components/sessions/session-controls";
-import { QrDownloadButton } from "@/components/sessions/qr-download-button";
+import { StartSessionButton } from "@/components/sessions/session-controls";
 import {
   BarChartIcon,
   ChevronRightIcon,
@@ -181,10 +179,8 @@ export default async function DashboardPage() {
               {next.title}
             </h2>
           </div>
-          {/* No celular: botões em grade de 2, com 44 px, e a ação principal na largura toda. */}
+          {/* Só o que se faz agora: editar e iniciar (ou abrir a sala ao vivo). QR Code e duplicar ficam no "⋯" da sessão. */}
           <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-2 max-md:[&>a]:h-11 max-md:[&>a]:text-sm max-md:[&>button]:h-11 max-md:[&>button]:text-sm">
-            <QrDownloadButton joinUrl={joinUrl(next.join_code)} code={next.join_code} />
-            <DuplicateSessionButton sessionId={next.id} title={next.title} size="sm" />
             {nextStatus === "draft" ? (
               <>
                 <Link href={`/dashboard/sessions/${next.id}`} className={buttonVariants({ variant: "outline", size: "sm" })}>

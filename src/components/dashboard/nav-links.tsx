@@ -170,7 +170,7 @@ export function DashboardSidebar({
               {group === "main" ? null : collapsed ? (
                 <span aria-hidden className="mx-2 mb-1 border-t" />
               ) : (
-                <span className="px-3 pb-1 text-xs font-medium uppercase tracking-wide text-muted-foreground/80">
+                <span className="px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   {t(`groups.${group}`)}
                 </span>
               )}

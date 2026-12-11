@@ -63,9 +63,9 @@
     "color": "Main color",
     "colorPicker": "Pick the main color",
     "colorSaved": "Your brand color",
-    "colorDefault": "No color of your own: sessions use the PulseStage blue.",
+    "colorDefault": "No color of your own: sessions use PulseStage green.",
     "saveColor": "Save color",
-    "resetColor": "Back to the default blue",
+    "resetColor": "Back to the default green",
     "where": "The brand shows in sessions with “Use my brand” on (it's on for new sessions). The dashboard keeps the PulseStage colors.",
     "check": {
       "textWhite": "White text on the color: {ratio}:1 contrast.",
@@ -95,7 +95,7 @@
       "logoSaved": "Logo saved.",
       "logoRemoved": "Logo removed.",
       "colorSaved": "Color saved.",
-      "colorRemoved": "Sessions are back to the default blue."
+      "colorRemoved": "Sessions are back to the default green."
     },
     "errors": {
       "notImage": "Choose a PNG, JPG or WebP image.",
