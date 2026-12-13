@@ -30,7 +30,7 @@ function design(over: Partial<SlideDesign> = {}): SlideDesign {
     enabled: true,
     slides: [
       { layout: "cover", title: "Abertura" },
-      { layout: "bullets", title: "Pontos", bullets: ["Um", "Dois"] },
+      { layout: "bullets", title: "Pontos", bullets: [{ text: "Um" }, { text: "Dois", icon: "rocket" }] },
       ORIGINAL_SLIDE,
     ],
     ...over,
@@ -93,6 +93,7 @@ test("saída da IA: ajusta aos limites e o que não serve vira original", () => 
   if (bullets.layout === "bullets") {
     assert.ok(bullets.title.length <= DESIGN_LIMITS.title);
     assert.equal(bullets.bullets.length, DESIGN_LIMITS.bullets);
+    assert.deepEqual(bullets.bullets[0], { text: "Item 0" });
   }
   assert.deepEqual(normalizeDesignedSlide({ layout: "bullets", title: "Sem itens", bullets: [] }), ORIGINAL_SLIDE);
   assert.deepEqual(normalizeDesignedSlide({ layout: "html", html: "<script>" }), ORIGINAL_SLIDE);
@@ -163,4 +164,38 @@ test("limite de páginas por hora para a versão desenhada", async () => {
   const verdict = allowDesignPages(old, 3, now);
   assert.equal(verdict.allowed, true);
   assert.equal(verdict.history.length, 3);
+});
+
+test("ícones: só chaves do vocabulário; o resto some sem derrubar o slide", () => {
+  const slide = normalizeDesignedSlide({
+    layout: "bullets",
+    title: "Com ícones",
+    bullets: [{ text: "Crescer", icon: "trending-up" }, { text: "Inventado", icon: "unicorn" }, { text: "Espaço", icon: "Chart Bar" }],
+  });
+  assert.deepEqual(slide, {
+    layout: "bullets",
+    title: "Com ícones",
+    bullets: [{ text: "Crescer", icon: "trending-up" }, { text: "Inventado" }, { text: "Espaço", icon: "chart-bar" }],
+  });
+  const steps = normalizeDesignedSlide({ layout: "steps", title: "Plano", steps: [{ heading: "A", icon: "rocket" }, { heading: "B", icon: 3 }] });
+  assert.deepEqual(steps, { layout: "steps", title: "Plano", steps: [{ heading: "A", icon: "rocket" }, { heading: "B" }] });
+});
+
+test("deck antigo (tópicos como texto) continua válido e ganha estilo de ícone padrão", () => {
+  const deck = { slides_batch: BATCH, slide_count: 1 };
+  const old = { version: 1, batch: BATCH, theme: "noite", enabled: true, slides: [{ layout: "bullets", title: "T", bullets: ["a", "b"] }] };
+  const design = currentDesign(old, deck);
+  assert.equal(design?.iconStyle, "lucide");
+  assert.deepEqual(design?.slides[0], { layout: "bullets", title: "T", bullets: [{ text: "a" }, { text: "b" }] });
+});
+
+test("vocabulário de ícones: o arquivo gerado tem os mesmos ícones, nos dois estilos", async () => {
+  const { SLIDE_ICONS } = await import("../src/lib/domain/slide-icons.ts");
+  const { SLIDE_ICON_SVGS } = await import("../src/components/slides/slide-icons.generated.ts");
+  assert.deepEqual(Object.keys(SLIDE_ICON_SVGS).sort(), [...SLIDE_ICONS].sort());
+  for (const icon of SLIDE_ICONS) {
+    const svg = SLIDE_ICON_SVGS[icon]!;
+    assert.ok(svg.lucide.includes("currentColor") && svg.material.includes("currentColor"), icon);
+    assert.ok(!/<script|on[a-z]+=/i.test(svg.lucide + svg.material), icon);
+  }
 });

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { MAX_SLIDES } from "./deck.ts";
 import { adjustForSurface, brandForeground, contrastRatio, TEXT_CONTRAST } from "./brand.ts";
+import { SLIDE_ICON_STYLES, slideIconSchema, toSlideIcon, type SlideIconStyle } from "./slide-icons.ts";
 
 // Versão desenhada dos slides ("Criar versão bonita"). Regra pura (sem I/O).
 // A IA não escreve HTML: devolve, para cada página do PDF, um layout com textos curtos; o PulseStage
@@ -42,30 +43,37 @@ export const PAGE_TEXT_MAX = 1500;
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 const L = DESIGN_LIMITS;
+const icon = slideIconSchema.optional();
+
+/** Tópico com ícone opcional (versões antigas guardavam só o texto). */
+const bulletSchema = z.preprocess(
+  (value) => (typeof value === "string" ? { text: value } : value),
+  z.object({ text: text(L.bullet), icon }),
+);
 
 export const designedSlideSchema = z.discriminatedUnion("layout", [
   z.object({ layout: z.literal("original") }),
   z.object({ layout: z.literal("cover"), title: text(L.title), subtitle: text(L.subtitle).optional(), meta: text(L.meta).optional() }),
-  z.object({ layout: z.literal("section"), title: text(L.title), subtitle: text(L.subtitle).optional() }),
-  z.object({ layout: z.literal("bullets"), title: text(L.title), bullets: z.array(text(L.bullet)).min(1).max(L.bullets) }),
+  z.object({ layout: z.literal("section"), title: text(L.title), subtitle: text(L.subtitle).optional(), icon }),
+  z.object({ layout: z.literal("bullets"), title: text(L.title), bullets: z.array(bulletSchema).min(1).max(L.bullets) }),
   z.object({ layout: z.literal("statement"), text: text(L.statement), attribution: text(L.attribution).optional() }),
   z.object({
     layout: z.literal("stats"),
     title: text(L.title).optional(),
-    items: z.array(z.object({ value: text(L.statValue), label: text(L.statLabel) })).min(1).max(L.stats),
+    items: z.array(z.object({ value: text(L.statValue), label: text(L.statLabel), icon })).min(1).max(L.stats),
   }),
   z.object({
     layout: z.literal("columns"),
     title: text(L.title),
     columns: z
-      .array(z.object({ heading: text(L.heading), bullets: z.array(text(L.columnBullet)).min(1).max(L.columnBullets) }))
+      .array(z.object({ heading: text(L.heading), bullets: z.array(text(L.columnBullet)).min(1).max(L.columnBullets), icon }))
       .min(2)
       .max(L.columns),
   }),
   z.object({
     layout: z.literal("steps"),
     title: text(L.title),
-    steps: z.array(z.object({ heading: text(L.heading), text: text(L.stepText).optional() })).min(2).max(L.steps),
+    steps: z.array(z.object({ heading: text(L.heading), text: text(L.stepText).optional(), icon })).min(2).max(L.steps),
   }),
 ]);
 export type DesignedSlide = z.infer<typeof designedSlideSchema>;
@@ -77,6 +85,8 @@ export const slideDesignSchema = z.object({
   /** Lote de imagens a que o desenho se refere: trocar o PDF deixa o desenho para trás. */
   batch: z.uuid(),
   theme: z.enum(SLIDE_THEMES),
+  /** Ícones do deck: traço (Lucide), preenchido (Material) ou nenhum. */
+  iconStyle: z.enum(SLIDE_ICON_STYLES).default("lucide"),
   /** Ligado: telão e sala ao vivo mostram a versão desenhada. */
   enabled: z.boolean(),
   slides: z.array(designedSlideSchema).min(1).max(MAX_SLIDES),
@@ -84,7 +94,7 @@ export const slideDesignSchema = z.object({
 export type SlideDesign = z.infer<typeof slideDesignSchema>;
 
 /** O que o telão e a sala ao vivo recebem: tema e um slide por página (null = sem versão desenhada). */
-export type ActiveDesign = { theme: SlideTheme; slides: DesignedSlide[] };
+export type ActiveDesign = { theme: SlideTheme; slides: DesignedSlide[]; iconStyle: SlideIconStyle };
 
 /** Pronto para desenhar: paleta (com a cor da marca, se houver) e um slide por página. */
 export type DeckDesign = {
@@ -92,6 +102,7 @@ export type DeckDesign = {
   slides: DesignedSlide[];
   /** "papel" usa serifa nos títulos */
   serif: boolean;
+  iconStyle: SlideIconStyle;
 };
 
 export function parseSlideDesign(raw: unknown): SlideDesign | null {
@@ -110,7 +121,7 @@ export function currentDesign(raw: unknown, deck: { slides_batch: string | null;
 export function activeDesign(raw: unknown, deck: { slides_batch: string | null; slide_count: number }): ActiveDesign | null {
   const design = currentDesign(raw, deck);
   if (!design?.enabled || design.slides.every((s) => s.layout === "original")) return null;
-  return { theme: design.theme, slides: design.slides };
+  return { theme: design.theme, slides: design.slides, iconStyle: design.iconStyle };
 }
 
 /** Desenho na nova ordem dos slides (`order[i]` = slide atual, a partir de 1, que vai para a posição i + 1). */
@@ -173,6 +184,18 @@ function strList(value: unknown, max: number, count: number): string[] {
   }).slice(0, count);
 }
 
+/** Tópicos da IA: texto puro ou { text, icon }. */
+function bulletList(value: unknown): { text: string; icon?: string }[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .flatMap((item) => {
+      const raw = isLoose(item) ? item.text : item;
+      const t = str(raw, L.bullet);
+      return t ? [{ text: t, icon: isLoose(item) ? toSlideIcon(item.icon) : undefined }] : [];
+    })
+    .slice(0, L.bullets);
+}
+
 function objList(value: unknown, count: number): Loose[] {
   return Array.isArray(value) ? value.filter(isLoose).slice(0, count) : [];
 }
@@ -189,10 +212,10 @@ export function normalizeDesignedSlide(raw: unknown): DesignedSlide {
       Object.assign(candidate, { title: str(raw.title, L.title), subtitle: str(raw.subtitle, L.subtitle), meta: str(raw.meta, L.meta) });
       break;
     case "section":
-      Object.assign(candidate, { title: str(raw.title, L.title), subtitle: str(raw.subtitle, L.subtitle) });
+      Object.assign(candidate, { title: str(raw.title, L.title), subtitle: str(raw.subtitle, L.subtitle), icon: toSlideIcon(raw.icon) });
       break;
     case "bullets":
-      Object.assign(candidate, { title: str(raw.title, L.title), bullets: strList(raw.bullets, L.bullet, L.bullets) });
+      Object.assign(candidate, { title: str(raw.title, L.title), bullets: bulletList(raw.bullets) });
       break;
     case "statement":
       Object.assign(candidate, { text: str(raw.text, L.statement), attribution: str(raw.attribution, L.attribution) });
@@ -200,7 +223,11 @@ export function normalizeDesignedSlide(raw: unknown): DesignedSlide {
     case "stats":
       Object.assign(candidate, {
         title: str(raw.title, L.title),
-        items: objList(raw.items, L.stats).map((item) => ({ value: str(item.value, L.statValue), label: str(item.label, L.statLabel) })),
+        items: objList(raw.items, L.stats).map((item) => ({
+          value: str(item.value, L.statValue),
+          label: str(item.label, L.statLabel),
+          icon: toSlideIcon(item.icon),
+        })),
       });
       break;
     case "columns":
@@ -209,13 +236,18 @@ export function normalizeDesignedSlide(raw: unknown): DesignedSlide {
         columns: objList(raw.columns, L.columns).map((col) => ({
           heading: str(col.heading, L.heading),
           bullets: strList(col.bullets, L.columnBullet, L.columnBullets),
+          icon: toSlideIcon(col.icon),
         })),
       });
       break;
     case "steps":
       Object.assign(candidate, {
         title: str(raw.title, L.title),
-        steps: objList(raw.steps, L.steps).map((step) => ({ heading: str(step.heading, L.heading), text: str(step.text, L.stepText) })),
+        steps: objList(raw.steps, L.steps).map((step) => ({
+          heading: str(step.heading, L.heading),
+          text: str(step.text, L.stepText),
+          icon: toSlideIcon(step.icon),
+        })),
       });
       break;
     default:
@@ -247,7 +279,7 @@ export function slideTexts(slide: DesignedSlide): string[] {
     case "section":
       return [slide.title, slide.subtitle].filter((s): s is string => Boolean(s));
     case "bullets":
-      return [slide.title, ...slide.bullets];
+      return [slide.title, ...slide.bullets.map((b) => b.text)];
     case "statement":
       return [slide.text, slide.attribution].filter((s): s is string => Boolean(s));
     case "stats":
@@ -351,5 +383,10 @@ export function deckDesign(
 ): DeckDesign | null {
   const active = activeDesign(raw, deck);
   if (!active) return null;
-  return { palette: slidePalette(active.theme, brandColor), slides: active.slides, serif: active.theme === "papel" };
+  return {
+    palette: slidePalette(active.theme, brandColor),
+    slides: active.slides,
+    serif: active.theme === "papel",
+    iconStyle: active.iconStyle,
+  };
 }

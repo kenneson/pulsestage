@@ -225,7 +225,13 @@
   Padrão: só texto, no modelo de texto; `AI_VISION_MODEL` liga a visão (uma página por chamada; Groq
   `qwen/qwen3.8-27b`); 429 espera o `retry-after`. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
   `cqw`, Fraunces só no tema papel), `slide-face.tsx` (imagem ou desenho, usado no telão e na sala ao vivo),
-  `slide-design-panel.tsx` (criar, revisar, tema, ligar no telão) e `slide-edit-dialog.tsx` (texto com prévia).
+  `slide-design-panel.tsx` (criar, revisar, tema, ícones, ligar no telão) e `slide-edit-dialog.tsx` (texto e ícones com prévia).
+  **Ícones**: vocabulário de 100 chaves em `lib/domain/slide-icons.ts` (a IA só escolhe a chave; o que não existir some);
+  `design.iconStyle` = `lucide` (traço) | `material` (Material Symbols arredondado e preenchido) | `none`. O SVG vem de
+  `components/slides/slide-icons.generated.ts`, gerado por `npm run icons:slides` (`scripts/build-slide-icons.mjs` lê
+  `@iconify-json/lucide` e `@iconify-json/material-symbols`, devDependencies; mapa em `scripts/slide-icons.map.mjs`,
+  mesma lista do domínio, conferida em teste). Ícone novo: chave no mapa e no domínio, nome nos três idiomas
+  (`session.slides.design.icons.names`), `npm run icons:slides`.
 
 ## Mapa do código
 - `src/lib/domain/` regras puras (status, interações, palavras, resultados, métricas). Sem I/O.

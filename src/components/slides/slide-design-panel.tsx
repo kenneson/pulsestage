@@ -22,6 +22,8 @@ import { Progress } from "@/components/ui/misc";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EditIcon, ImageIcon, MoreIcon, RefreshIcon, SparklesIcon, TrashIcon } from "@/components/icons";
 import { DesignedSlideView } from "./designed-slide";
+import { SlideIcon } from "./slide-icon";
+import { SLIDE_ICON_STYLES, type SlideIconStyle } from "@/lib/domain/slide-icons";
 import { SlideEditDialog } from "./slide-edit-dialog";
 
 /**
@@ -52,6 +54,7 @@ export function SlideDesignPanel({
   const [confirm, confirmDialog] = useConfirm();
   const [design, setDesign] = useState<SlideDesign | null>(initial);
   const [theme, setTheme] = useState<SlideTheme>(initial?.theme ?? "placa");
+  const [iconStyle, setIconStyle] = useState<SlideIconStyle>(initial?.iconStyle ?? "lucide");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [busySlide, setBusySlide] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -60,7 +63,7 @@ export function SlideDesignPanel({
   const count = slideUrls.length;
   const busy = progress !== null || busySlide !== null || pending;
   const palette = slidePalette(theme, brandColor);
-  const look = { palette, serif: theme === "papel" };
+  const look = { palette, serif: theme === "papel", iconStyle };
 
   function persist(next: SlideDesign, success?: string) {
     const previous = design;
@@ -69,7 +72,10 @@ export function SlideDesignPanel({
       const result = await saveSlideDesignAction(sessionId, next);
       if (!result.ok) {
         setDesign(previous);
-        if (previous) setTheme(previous.theme);
+        if (previous) {
+          setTheme(previous.theme);
+          setIconStyle(previous.iconStyle);
+        }
         toast.error(result.error);
         return;
       }
@@ -108,7 +114,7 @@ export function SlideDesignPanel({
       toast(t("stopped"));
       return;
     }
-    persist({ version: 1, batch, theme, enabled: true, slides }, t("created"));
+    persist({ version: 1, batch, theme, iconStyle, enabled: true, slides }, t("created"));
   }
 
   async function regenerate(index: number) {
@@ -132,6 +138,11 @@ export function SlideDesignPanel({
   function chooseTheme(next: SlideTheme) {
     setTheme(next);
     if (design && design.theme !== next) persist({ ...design, theme: next });
+  }
+
+  function chooseIconStyle(next: SlideIconStyle) {
+    setIconStyle(next);
+    if (design && design.iconStyle !== next) persist({ ...design, iconStyle: next });
   }
 
   async function remove() {
@@ -193,6 +204,44 @@ export function SlideDesignPanel({
     </fieldset>
   );
 
+  // Estilo dos ícones: a amostra mostra o mesmo ícone em cada estilo.
+  const iconPicker = (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">{t("iconStyle")}</legend>
+      <div className="grid max-w-xl grid-cols-3 gap-2 max-sm:gap-1.5">
+        {SLIDE_ICON_STYLES.map((id) => (
+          <label
+            key={id}
+            className={cn(
+              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
+              iconStyle === id ? "border-primary font-semibold" : "hover:border-foreground/30",
+              busy && "cursor-not-allowed opacity-60",
+            )}
+          >
+            <input
+              type="radio"
+              name="slide-icon-style"
+              value={id}
+              checked={iconStyle === id}
+              disabled={busy}
+              onChange={() => chooseIconStyle(id)}
+              className="sr-only"
+            />
+            {id === "none" ? (
+              <span aria-hidden className="grid size-5 place-items-center text-muted-foreground">—</span>
+            ) : (
+              <span className="flex gap-1 text-primary">
+                <SlideIcon name="rocket" variant={id} className="size-5" />
+                <SlideIcon name="users" variant={id} className="size-5 max-sm:hidden" />
+              </span>
+            )}
+            {t(`iconStyles.${id}`)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   const progressBar = progress ? (
     <div className="flex flex-col gap-2" aria-live="polite">
       <div className="flex items-center justify-between gap-3 text-sm">
@@ -216,6 +265,7 @@ export function SlideDesignPanel({
           <p className="max-w-2xl text-sm text-muted-foreground">{t("description")}</p>
         </div>
         {themePicker}
+        {iconPicker}
         {progressBar ?? (
           <div className="flex flex-col gap-2">
             <Button onClick={generateAll} disabled={busy} className="w-fit max-md:w-full">
@@ -277,6 +327,7 @@ export function SlideDesignPanel({
       </label>
 
       {themePicker}
+      {iconPicker}
       {progressBar}
 
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

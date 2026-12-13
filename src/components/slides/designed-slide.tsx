@@ -5,6 +5,8 @@ import { Fraunces } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SPRING, STAGGER_S } from "@/components/motion/presets";
 import type { DeckDesign, DesignedSlide, SlidePalette } from "@/lib/domain/slide-design";
+import type { SlideIcon as SlideIconKey, SlideIconStyle } from "@/lib/domain/slide-icons";
+import { SlideIcon } from "./slide-icon";
 
 // Slide desenhado: uma tela 16:9 cujas medidas são frações da largura (cqw), então o mesmo slide serve
 // ao telão, à sala ao vivo e às miniaturas. Só React e texto: nada de HTML vindo da IA.
@@ -63,7 +65,22 @@ function bulletSize(items: readonly string[]): string {
   return "text-[2cqw]";
 }
 
-function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palette: SlidePalette; serif: boolean; animated: boolean }) {
+function Body({
+  slide,
+  palette,
+  serif,
+  animated,
+  iconStyle,
+}: {
+  slide: DesignedSlide;
+  palette: SlidePalette;
+  serif: boolean;
+  animated: boolean;
+  iconStyle: SlideIconStyle;
+}) {
+  // Ícone do item no estilo do deck (ou nada, com "Sem ícones" ou sem ícone escolhido).
+  const glyph = (name: SlideIconKey | undefined, className: string) =>
+    name && iconStyle !== "none" ? <SlideIcon name={name} variant={iconStyle} className={className} /> : null;
   switch (slide.layout) {
     case "original":
       return null;
@@ -118,7 +135,12 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
             palette.boldCover && "bg-[var(--s-accent)] text-[var(--s-on-accent)]",
           )}
         >
-          {/* Estação da linha de metrô: aqui começa uma parte. */}
+          {/* Estação da linha de metrô: aqui começa uma parte (com o ícone da parte, se houver). */}
+          {slide.icon && iconStyle !== "none" ? (
+            <Reveal animated={animated}>
+              {glyph(slide.icon, cn("size-[6cqw]", palette.boldCover ? "text-[var(--s-on-accent)]" : "text-[var(--s-accent)]"))}
+            </Reveal>
+          ) : null}
           <Reveal animated={animated} className="flex items-center gap-[1.2cqw]">
             <span
               aria-hidden
@@ -148,12 +170,23 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
     case "bullets":
       return (
         <Frame title={slide.title} serif={serif} animated={animated}>
-          <ul className={cn("flex flex-col gap-[0.75em] leading-snug", bulletSize(slide.bullets))}>
+          <ul className={cn("flex flex-col gap-[0.75em] leading-snug", bulletSize(slide.bullets.map((b) => b.text)))}>
             {slide.bullets.map((bullet, i) => (
               <li key={i}>
-                <Reveal animated={animated} index={i + 1} className="flex gap-[1.4cqw]">
-                  <span aria-hidden className="mt-[0.55em] size-[0.45em] shrink-0 rounded-[0.08em] bg-[var(--s-accent)]" />
-                  <span>{bullet}</span>
+                <Reveal animated={animated} index={i + 1} className="flex items-start gap-[0.6em]">
+                  {bullet.icon && iconStyle !== "none" ? (
+                    // Ícone num ladrilho com o tom do destaque, alinhado à primeira linha.
+                    <span
+                      aria-hidden
+                      className="grid size-[1.5em] shrink-0 -translate-y-[0.12em] place-items-center rounded-[0.32em] text-[var(--s-accent)]"
+                      style={{ background: `color-mix(in srgb, ${palette.accent} 14%, transparent)` }}
+                    >
+                      {glyph(bullet.icon, "size-[0.95em]")}
+                    </span>
+                  ) : (
+                    <span aria-hidden className="mt-[0.55em] size-[0.45em] shrink-0 rounded-[0.08em] bg-[var(--s-accent)]" />
+                  )}
+                  <span>{bullet.text}</span>
                 </Reveal>
               </li>
             ))}
@@ -199,6 +232,18 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
                 index={i + 1}
                 className="flex flex-col gap-[1cqw] rounded-[1.2cqw] border-[0.12cqw] border-[var(--s-line)] bg-[var(--s-surface)] px-[2.6cqw] py-[3cqw]"
               >
+                {item.icon && iconStyle !== "none" ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mb-[0.8cqw] grid place-items-center rounded-[0.8cqw] text-[var(--s-accent)]",
+                      slide.items.length === 1 ? "size-[6.5cqw]" : "size-[4.4cqw]",
+                    )}
+                    style={{ background: `color-mix(in srgb, ${palette.accent} 14%, transparent)` }}
+                  >
+                    {glyph(item.icon, slide.items.length === 1 ? "size-[3.8cqw]" : "size-[2.6cqw]")}
+                  </span>
+                ) : null}
                 <span
                   className={cn(
                     "font-display font-extrabold leading-none tracking-[-0.03em] text-[var(--s-accent)] tabular-nums",
@@ -222,7 +267,10 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
           <div className={cn("grid gap-[2.4cqw]", slide.columns.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
             {slide.columns.map((column, i) => (
               <Reveal key={i} animated={animated} index={i + 1} className="flex flex-col gap-[1.2cqw] border-t-[0.35cqw] border-[var(--s-accent)] pt-[1.6cqw]">
-                <h3 className="font-display text-[2.8cqw] font-bold leading-tight">{column.heading}</h3>
+                <h3 className="flex items-center gap-[1cqw] font-display text-[2.8cqw] font-bold leading-tight">
+                  {glyph(column.icon, "size-[1.15em] text-[var(--s-accent)]")}
+                  {column.heading}
+                </h3>
                 <ul className="flex flex-col gap-[1cqw] text-[2.2cqw] leading-snug text-[var(--s-muted)]">
                   {column.bullets.map((bullet, j) => (
                     <li key={j}>{bullet}</li>
@@ -234,25 +282,30 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
         </Frame>
       );
 
-    case "steps":
+    case "steps": {
+      const withIcons = iconStyle !== "none" && slide.steps.some((step) => step.icon);
       return (
         <Frame title={slide.title} serif={serif} animated={animated}>
           {/* Linha de metrô: cada passo é uma estação. */}
           <ol className="relative grid gap-[1.6cqw]" style={{ gridTemplateColumns: `repeat(${slide.steps.length}, minmax(0, 1fr))` }}>
-            {/* A linha liga a primeira à última estação (não passa da última). */}
+            {/* A linha liga a primeira à última estação (não passa da última), no centro delas. */}
             <span
               aria-hidden
-              className="absolute left-[1.6cqw] top-[1.35cqw] h-[0.55cqw] rounded-full bg-[var(--s-accent)]"
-              style={{ right: `calc((100% - ${slide.steps.length - 1} * 1.6cqw) / ${slide.steps.length} - 1.6cqw)` }}
+              className={cn("absolute h-[0.55cqw] rounded-full bg-[var(--s-accent)]", withIcons ? "left-[2.5cqw] top-[2.22cqw]" : "left-[1.6cqw] top-[1.32cqw]")}
+              style={{ right: `calc((100% - ${slide.steps.length - 1} * 1.6cqw) / ${slide.steps.length} - ${withIcons ? 2.5 : 1.6}cqw)` }}
             />
             {slide.steps.map((step, i) => (
               <li key={i} className="relative">
                 <Reveal animated={animated} index={i + 1} className="flex flex-col gap-[1.1cqw]">
+                  {/* Estação: com ícone, ele vai dentro (a ordem já está na linha); sem ícone, o número. */}
                   <span
                     aria-hidden
-                    className="grid size-[3.2cqw] place-items-center rounded-full border-[0.55cqw] border-[var(--s-accent)] bg-[var(--s-bg)] font-display text-[1.4cqw] font-extrabold"
+                    className={cn(
+                      "grid place-items-center rounded-full border-[0.55cqw] border-[var(--s-accent)] bg-[var(--s-bg)] font-display font-extrabold text-[var(--s-accent)]",
+                      withIcons ? "size-[5cqw]" : "size-[3.2cqw] text-[1.4cqw]",
+                    )}
                   >
-                    {i + 1}
+                    {step.icon && iconStyle !== "none" ? glyph(step.icon, "size-[2.5cqw]") : withIcons ? <span className="text-[1.8cqw]">{i + 1}</span> : i + 1}
                   </span>
                   <h3 className="mt-[0.4cqw] font-display text-[2.6cqw] font-bold leading-tight">{step.heading}</h3>
                   {step.text ? <p className="text-[2cqw] leading-snug text-[var(--s-muted)]">{step.text}</p> : null}
@@ -262,6 +315,7 @@ function Body({ slide, palette, serif, animated }: { slide: DesignedSlide; palet
           </ol>
         </Frame>
       );
+    }
   }
 }
 
@@ -302,7 +356,7 @@ export function DesignedSlideView({
   className,
 }: {
   slide: DesignedSlide;
-  design: Pick<DeckDesign, "palette" | "serif">;
+  design: Pick<DeckDesign, "palette" | "serif" | "iconStyle">;
   /** imagem da página: usada no layout "original" */
   originalUrl?: string;
   alt: string;
@@ -327,7 +381,7 @@ export function DesignedSlideView({
           <img src={originalUrl} alt="" className="absolute inset-0 size-full object-contain" />
         ) : null
       ) : (
-        <Body slide={slide} palette={palette} serif={serif} animated={animated} />
+        <Body slide={slide} palette={palette} serif={serif} animated={animated} iconStyle={design.iconStyle} />
       )}
     </div>
   );
