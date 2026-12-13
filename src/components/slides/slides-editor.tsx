@@ -64,7 +64,7 @@ function useSlidesUpload(sessionId: string, speakerId: string) {
     try {
       const batch = crypto.randomUUID();
       setProgress({ label: t("converting"), done: 0, total: 1 });
-      const { slides, format } = await convertPdf(file, (done, total) =>
+      const { slides, format, texts } = await convertPdf(file, (done, total) =>
         setProgress({ label: t("converting"), done, total }),
       );
       if (slides.length === 0) throw new PdfConversionError("session.slides.errors.noPages");
@@ -88,7 +88,7 @@ function useSlidesUpload(sessionId: string, speakerId: string) {
       await Promise.all(Array.from({ length: UPLOAD_CONCURRENCY }, worker));
 
       setProgress({ label: t("saving"), done: slides.length, total: slides.length });
-      const result = await saveSlidesAction(sessionId, { batch, count: slides.length, format });
+      const result = await saveSlidesAction(sessionId, { batch, count: slides.length, format, texts });
       // O erro do servidor já vem traduzido.
       if (!result.ok) {
         setError(result.error);

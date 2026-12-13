@@ -151,6 +151,7 @@ rode `npm run db:types` com o projeto linkado; não edite o arquivo à mão.
 | Sessão em etapas (Configurações → Slides → Enquetes → Pesquisa pós-evento → Sorteio) | ✅ |
 | UX mais enxuta: menu lateral em grupos e recolhível (Ctrl+B), ações secundárias no "⋯", um só "Salvar", tipos de pergunta numa janela, nomes unificados ("pergunta", "Resultados") | ✅ |
 | Identidade "Placa de sinalização" (verde de placa, Overpass; escuro preto neutro com esmeralda) e landing curta em sete partes | ✅ |
+| Versão desenhada dos slides pela IA ("Criar versão bonita": 8 layouts, 4 temas, revisão e edição, telão e sala ao vivo) | ✅ |
 | Testes unitários (domínio, cookie do participante, MCP, traduções nos três idiomas) | ✅ |
 | Testes de integração e E2E | ⏳ |
 | Deploy na Vercel | ✅ |

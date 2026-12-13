@@ -40,11 +40,26 @@ export type InsightInput = {
   };
 };
 
+/** Imagem enviada junto com o texto (só a modelos com visão). */
+export type AIImage = { mediaType: "image/webp" | "image/jpeg" | "image/png"; base64: string };
+
+export type CompleteOptions = {
+  temperature: number;
+  images?: readonly AIImage[];
+  maxTokens?: number;
+};
+
 export interface AIProvider {
   readonly name: string;
   readonly model: string;
   /** Envia instruções + dados e devolve o texto da resposta; quem chama valida o JSON. */
-  complete(system: string, user: string, options: { temperature: number }): Promise<string>;
+  complete(system: string, user: string, options: CompleteOptions): Promise<string>;
+}
+
+/** Segundos do cabeçalho retry-after (ou null). */
+export function retryAfterMs(headers: Headers): number | null {
+  const seconds = Number(headers.get("retry-after"));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : null;
 }
 
 /** Mensagem para o speaker a partir do status HTTP do provedor. */
@@ -58,8 +73,14 @@ export function providerErrorMessage(status: number, provider: string, model: st
 }
 
 export class AIProviderError extends Error {
-  constructor(message: string) {
+  /** Status HTTP do provedor, quando a falha veio dele (404/400 no modelo de visão: tenta só com texto). */
+  readonly status: number | null;
+  /** 429: quanto o provedor pediu para esperar (cabeçalho retry-after) */
+  readonly retryAfterMs: number | null;
+  constructor(message: string, status: number | null = null, retryAfterMs: number | null = null) {
     super(message);
     this.name = "AIProviderError";
+    this.status = status;
+    this.retryAfterMs = retryAfterMs;
   }
 }

@@ -17,6 +17,8 @@ import {
 } from "@/lib/domain/slide-order";
 import { saveArrangement } from "@/features/interactions/core";
 import { isEditable } from "@/lib/domain/session";
+import { cleanPageText, currentDesign, pageTextsSchema, reorderDesign, type SlideDesign } from "@/lib/domain/slide-design";
+import type { SessionRow } from "@/lib/supabase/types";
 import { slideNoteInputSchema, withSlideNote } from "@/lib/domain/slide-notes";
 import { hasDbErrorCode } from "@/lib/supabase/errors";
 import { messageKey } from "@/lib/domain/message-key";
@@ -36,6 +38,8 @@ const deckSchema = z.object({
     .min(1, "session.slides.errors.noPages")
     .max(MAX_SLIDES, messageKey("session.slides.errors.maxSlides", { max: MAX_SLIDES })),
   format: z.enum(SLIDE_FORMATS),
+  /** Texto de cada página, extraído no navegador (o que a versão desenhada lê). */
+  texts: pageTextsSchema.optional(),
 });
 
 /**
@@ -50,7 +54,7 @@ export async function saveSlidesAction(sessionId: string, raw: unknown): Promise
   const parsed = deckSchema.safeParse(raw);
   if (!isUuid(sessionId)) return fail(tSession("invalidSession"));
   if (!parsed.success) return fail((await getMessageTranslator()).issue(parsed.error));
-  const { batch, count, format } = parsed.data;
+  const { batch, count, format, texts } = parsed.data;
 
   const supabase = await createClient();
   const session = await getOwnedSession(supabase, sessionId);
@@ -68,7 +72,14 @@ export async function saveSlidesAction(sessionId: string, raw: unknown): Promise
 
   const { error } = await supabase
     .from("sessions")
-    .update({ slides_batch: batch, slide_count: count, slides_format: format })
+    .update({
+      slides_batch: batch,
+      slide_count: count,
+      slides_format: format,
+      slide_texts: texts && texts.length === count ? texts.map(cleanPageText) : null,
+      // Outro PDF: a versão desenhada do anterior não vale mais.
+      slide_design: null,
+    })
     .eq("id", sessionId);
   if (error) return fail(t("saveFailed"));
 
@@ -93,7 +104,7 @@ export async function removeSlidesAction(sessionId: string): Promise<ActionResul
   // As posições das perguntas (after_slide) ficam guardadas: valem de novo se outro PDF for enviado.
   const { error } = await supabase
     .from("sessions")
-    .update({ slides_batch: null, slide_count: 0, slides_format: null })
+    .update({ slides_batch: null, slide_count: 0, slides_format: null, slide_texts: null, slide_design: null })
     .eq("id", sessionId);
   if (error) return fail(t("removeFailed"));
 
@@ -103,6 +114,17 @@ export async function removeSlidesAction(sessionId: string): Promise<ActionResul
 }
 
 const COPY_CONCURRENCY = 6;
+
+function reorderPageTexts(raw: unknown, order: readonly number[]): string[] | null {
+  const texts = pageTextsSchema.safeParse(raw);
+  if (!texts.success || texts.data.length !== order.length) return null;
+  return order.map((slide) => texts.data[slide - 1] ?? "");
+}
+
+function reorderedDesign(session: SessionRow, order: readonly number[], batch: string): SlideDesign | null {
+  const design = currentDesign(session.slide_design, session);
+  return design ? reorderDesign(design, order, batch) : null;
+}
 
 /**
  * Nova ordem dos slides (só em rascunho: ao vivo, telão e sala já têm as URLs do deck atual).
@@ -170,7 +192,12 @@ export async function reorderSlidesAction(sessionId: string, raw: unknown): Prom
   // 3. Troca o deck e as notas de uma vez.
   const { error } = await supabase
     .from("sessions")
-    .update({ slides_batch: batch, slide_notes: reorderSlideNotes(session.slide_notes, order) })
+    .update({
+      slides_batch: batch,
+      slide_notes: reorderSlideNotes(session.slide_notes, order),
+      slide_texts: reorderPageTexts(session.slide_texts, order),
+      slide_design: reorderedDesign(session, order, batch),
+    })
     .eq("id", sessionId);
   if (error) {
     if (rows.length > 0) await saveArrangement(supabase, sessionId, before);

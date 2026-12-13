@@ -1,9 +1,11 @@
 // Converte o PDF da apresentação em imagens, no navegador do speaker.
-// O PDF nunca é enviado: só as imagens dos slides vão para o Storage.
+// O PDF nunca é enviado: só as imagens dos slides vão para o Storage, e o texto de cada página
+// (guardado na sessão, lido pela IA só quando o speaker pede a versão desenhada).
 // Módulo só de cliente; o pdf.js é carregado sob demanda para não pesar no resto do painel.
 
 import { MAX_SLIDES, SLIDE_RENDER_WIDTH, type SlideFormat } from "@/lib/domain/deck";
 import { messageKey } from "@/lib/domain/message-key";
+import { cleanPageText } from "@/lib/domain/slide-design";
 
 const MAX_PDF_MB = 80;
 export const MAX_PDF_BYTES = MAX_PDF_MB * 1024 * 1024;
@@ -26,10 +28,28 @@ async function encode(canvas: HTMLCanvasElement, preferred: SlideFormat): Promis
   return { blob: jpeg, format: "jpeg" };
 }
 
+type PdfPage = { getTextContent(): Promise<{ items: unknown[] }> };
+
+/** Texto da página em ordem de leitura; quebra de linha onde o PDF marca fim de linha. Sem texto, "". */
+async function pageText(page: PdfPage): Promise<string> {
+  try {
+    const content = await page.getTextContent();
+    let out = "";
+    for (const item of content.items) {
+      if (typeof item !== "object" || item === null || !("str" in item) || typeof item.str !== "string") continue;
+      out += item.str;
+      out += "hasEOL" in item && item.hasEOL ? "\n" : item.str.endsWith(" ") ? "" : " ";
+    }
+    return cleanPageText(out);
+  } catch {
+    return "";
+  }
+}
+
 export async function convertPdf(
   file: File,
   onProgress: (done: number, total: number) => void,
-): Promise<{ slides: Blob[]; format: SlideFormat }> {
+): Promise<{ slides: Blob[]; format: SlideFormat; texts: string[] }> {
   if (file.type && file.type !== "application/pdf") throw new PdfConversionError("session.slides.errors.notPdf");
   if (file.size > MAX_PDF_BYTES) throw new PdfConversionError(messageKey("session.slides.errors.tooLarge", { max: MAX_PDF_MB }));
 
@@ -54,6 +74,7 @@ export async function convertPdf(
 
     const canvas = document.createElement("canvas");
     const slides: Blob[] = [];
+    const texts: string[] = [];
     let format: SlideFormat = "webp";
     onProgress(0, total);
 
@@ -65,6 +86,7 @@ export async function convertPdf(
       canvas.width = Math.round(viewport.width);
       canvas.height = Math.round(viewport.height);
       await page.render({ canvas, viewport, background: "#ffffff" }).promise;
+      texts.push(await pageText(page));
       page.cleanup();
 
       // O formato do primeiro slide vale para todos (o caminho no Storage depende dele).
@@ -76,7 +98,7 @@ export async function convertPdf(
       slides.push(encoded.blob);
       onProgress(pageNumber, total);
     }
-    return { slides, format };
+    return { slides, format, texts };
   } finally {
     void task.destroy();
   }

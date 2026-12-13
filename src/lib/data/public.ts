@@ -1,7 +1,7 @@
 import "server-only";
 import { localeOrDefault, type Locale } from "@/lib/domain/locale";
 import type { AdminSupabase } from "@/lib/supabase/admin";
-import type { InteractionResultRow, SessionLiveStateRow } from "@/lib/supabase/types";
+import type { InteractionResultRow, SessionLiveStateRow, SessionRow } from "@/lib/supabase/types";
 import {
   toPublicInteraction,
   type CurrentInteractionResponse,
@@ -49,11 +49,14 @@ export async function getPublicSession(admin: AdminSupabase, sessionId: string):
   return data ? toPublicSession(data) : null;
 }
 
-/** Dados do deck (slides) da sessão, para gerar as URLs assinadas no servidor. */
-export async function getSessionDeck(admin: AdminSupabase, sessionId: string): Promise<DeckSession | null> {
+/** Dados do deck (slides) da sessão, para gerar as URLs assinadas no servidor; com a versão desenhada. */
+export async function getSessionDeck(
+  admin: AdminSupabase,
+  sessionId: string,
+): Promise<(DeckSession & { slide_design: SessionRow["slide_design"] }) | null> {
   const { data, error } = await admin
     .from("sessions")
-    .select("id, speaker_id, slides_batch, slide_count, slides_format")
+    .select("id, speaker_id, slides_batch, slide_count, slides_format, slide_design")
     .eq("id", sessionId)
     .maybeSingle();
   if (error) throw new Error(error.message);

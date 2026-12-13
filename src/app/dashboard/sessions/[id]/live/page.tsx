@@ -12,6 +12,8 @@ import { ControlRoom, type ControlRoomInteraction } from "@/components/live/cont
 import { RehearsalBanner } from "@/components/live/rehearsal-banner";
 import { getSlideUrls } from "@/lib/data/slides";
 import { buildDeck } from "@/lib/domain/deck";
+import { deckDesign } from "@/lib/domain/slide-design";
+import { getSessionBrand } from "@/lib/brand/server";
 import { sessionClock } from "@/lib/domain/timing";
 import { getRaffleState } from "@/lib/data/raffle";
 import { revealedAnswerOf } from "@/lib/domain/answer-reveal";
@@ -32,12 +34,13 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
 
   // Nome de quem não escolheu apelido ("Participante XXXX") no idioma do painel.
   const tDomain = await getTranslations("domain");
-  const [interactions, liveResult, resultsResult, slideUrls, raffle] = await Promise.all([
+  const [interactions, liveResult, resultsResult, slideUrls, raffle, brand] = await Promise.all([
     getSessionInteractions(supabase, id),
     supabase.from("session_live_state").select("*").eq("session_id", id).maybeSingle(),
     supabase.from("interaction_results").select("*").eq("session_id", id),
     getSlideUrls(supabase, session),
     session.raffle_eligibility ? getRaffleState(supabase, id, session.raffle_eligibility, tDomain("anonymousParticipant")) : Promise.resolve(null),
+    getSessionBrand(id),
   ]);
 
   const controlInteractions: ControlRoomInteraction[] = interactions.flatMap((row) => {
@@ -72,6 +75,7 @@ export default async function LivePage({ params }: { params: Promise<{ id: strin
         interactions={controlInteractions}
         deck={buildDeck(slideUrls.length, controlInteractions)}
         slideUrls={slideUrls}
+        design={deckDesign(session.slide_design, session, brand?.color ?? null)}
         slideNotes={parseSlideNotes(session.slide_notes)}
         segments={segmentGroups(controlInteractions)}
         initialLive={live.success ? live.data : null}

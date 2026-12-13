@@ -20,6 +20,8 @@ import type { ResultsMap } from "@/lib/domain/results";
 import { usePresence } from "@/lib/realtime/use-presence";
 import type { LiveState } from "@/lib/realtime/schemas";
 import { cn } from "@/lib/utils";
+import { SlideFace } from "@/components/slides/slide-face";
+import type { DeckDesign } from "@/lib/domain/slide-design";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -90,6 +92,8 @@ type Props = {
   /** slides e interações na ordem da apresentação (sem slides, só as interações) */
   deck: DeckItem[];
   slideUrls: string[];
+  /** versão desenhada dos slides (null = imagens) */
+  design?: DeckDesign | null;
   /** notas por índice do slide no deck (0 = 1º slide) */
   slideNotes: Record<number, string>;
   /** enquetes de perfil ("comparar grupos") */
@@ -111,6 +115,7 @@ export function ControlRoom({
   interactions,
   deck,
   slideUrls,
+  design = null,
   slideNotes,
   segments,
   initialLive,
@@ -358,11 +363,13 @@ export function ControlRoom({
     }
     if (screen.kind === "slide" && slideUrls[screen.index]) {
       return (
-        // eslint-disable-next-line @next/next/no-img-element -- URL assinada do Storage
-        <img
-          src={slideUrls[screen.index]}
+        <SlideFace
+          index={screen.index}
+          url={slideUrls[screen.index]}
+          design={design}
           alt={t("slide", { slide: screen.index + 1 })}
-          className="aspect-video w-full rounded-lg border bg-muted object-contain"
+          className="rounded-lg border"
+          imageClassName="aspect-video w-full rounded-lg border bg-muted object-contain"
         />
       );
     }
@@ -636,13 +643,15 @@ export function ControlRoom({
                         >
                           {item.kind === "slide" ? (
                             <>
-                              {/* eslint-disable-next-line @next/next/no-img-element -- URL assinada do Storage */}
-                              <img
-                                src={slideUrls[item.index]}
-                                alt=""
-                                loading="lazy"
-                                className="aspect-video w-14 shrink-0 rounded border bg-muted object-cover max-md:w-16"
-                              />
+                              <span className="w-14 shrink-0 overflow-hidden rounded border max-md:w-16">
+                                <SlideFace
+                                  index={item.index}
+                                  url={slideUrls[item.index]}
+                                  design={design}
+                                  alt=""
+                                  imageClassName="aspect-video w-full bg-muted object-cover"
+                                />
+                              </span>
                               <span className="min-w-0 flex-1 truncate text-muted-foreground">
                                 {t("slide", { slide: item.index + 1 })}
                               </span>

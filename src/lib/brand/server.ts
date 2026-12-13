@@ -11,7 +11,7 @@ import { brandLogoSrc } from "./url";
 // login e `profiles` não é público. Sai daqui só o que já é público na tela: a URL do logo e as cores.
 
 /** `locale`: idioma da sessão (o do texto alternativo do logo). */
-export type SessionBrand = { logoUrl: string | null; palette: BrandPalette | null; locale: Locale };
+export type SessionBrand = { logoUrl: string | null; palette: BrandPalette | null; color: string | null; locale: Locale };
 
 /** Marca da sessão (null sem `use_brand` ou sem logo e cor no perfil). Uma leitura por requisição. */
 export const getSessionBrand = cache(async (sessionId: string): Promise<SessionBrand | null> => {
@@ -29,6 +29,7 @@ export const getSessionBrand = cache(async (sessionId: string): Promise<SessionB
   return {
     logoUrl: brand.logoPath ? brandLogoSrc(brand.logoPath) : null,
     palette: brand.color ? brandPalette(brand.color) : null,
+    color: brand.color,
     locale: localeOrDefault(session.locale),
   };
 });

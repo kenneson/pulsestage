@@ -5,6 +5,7 @@ import { generateJoinCode } from "@/lib/domain/session";
 import { isUniqueViolation } from "@/lib/supabase/errors";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { removeSlideFiles, slidePaths, SLIDES_BUCKET } from "@/lib/data/slides";
+import { currentDesign } from "@/lib/domain/slide-design";
 import { isSlideFormat } from "@/lib/domain/deck";
 import type { SessionRow } from "@/lib/supabase/types";
 
@@ -80,6 +81,11 @@ export async function copyInteractions(
   return rows.length;
 }
 
+function copyDesign(source: SessionRow, batch: string): SessionRow["slide_design"] {
+  const design = currentDesign(source.slide_design, source);
+  return design ? { ...design, batch } : null;
+}
+
 /** Copia os arquivos dos slides para um lote novo da sessão de destino e liga o deck a ela. */
 async function copySlides(supabase: ServerSupabase, source: SessionRow, targetSessionId: string): Promise<void> {
   const from = slidePaths(source);
@@ -94,7 +100,14 @@ async function copySlides(supabase: ServerSupabase, source: SessionRow, targetSe
   }
   const { error } = await supabase
     .from("sessions")
-    .update({ slides_batch: batch, slide_count: source.slide_count, slides_format: source.slides_format })
+    .update({
+      slides_batch: batch,
+      slide_count: source.slide_count,
+      slides_format: source.slides_format,
+      slide_texts: source.slide_texts,
+      // A versão desenhada acompanha as imagens, agora no lote novo.
+      slide_design: copyDesign(source, batch),
+    })
     .eq("id", targetSessionId);
   if (error) throw new Error(error.message);
 }

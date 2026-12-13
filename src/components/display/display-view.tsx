@@ -15,6 +15,8 @@ import { useLiveState } from "@/lib/realtime/use-live-state";
 import { useInteractionResults } from "@/lib/realtime/use-interaction-results";
 import { usePresence } from "@/lib/realtime/use-presence";
 import { cn } from "@/lib/utils";
+import { SlideFace } from "@/components/slides/slide-face";
+import type { DeckDesign } from "@/lib/domain/slide-design";
 import { ResultsView } from "@/components/results/results-view";
 import type { DeckItem } from "@/lib/domain/deck";
 import { QuizLeaderboard } from "./quiz-leaderboard";
@@ -109,6 +111,7 @@ export function DisplayView({
   feedbackUrl,
   deck,
   slideUrls,
+  design = null,
   canControl,
   pace = "live",
 }: {
@@ -120,6 +123,8 @@ export function DisplayView({
   feedbackUrl: string;
   deck: DeckItem[];
   slideUrls: string[];
+  /** versão desenhada dos slides (null = imagens) */
+  design?: DeckDesign | null;
   /** o dono da sessão, logado neste navegador, pode avançar pelo teclado ou passador aqui mesmo */
   canControl: boolean;
   /** 'self' = ritmo próprio: cada pessoa segue no celular, o telão fica no QR Code de entrada */
@@ -255,8 +260,16 @@ export function DisplayView({
     );
   } else if (slideUrl) {
     body = (
-      // eslint-disable-next-line @next/next/no-img-element -- URL assinada do Storage, já em 1920 px
-      <img src={slideUrl} alt={t("slideAlt", { slide: (slideIndex ?? 0) + 1 })} className="max-h-full max-w-full object-contain" />
+      <SlideFace
+        index={slideIndex ?? 0}
+        url={slideUrl}
+        design={design}
+        alt={t("slideAlt", { slide: (slideIndex ?? 0) + 1 })}
+        animated
+        fit
+        className="rounded-xl"
+        imageClassName="max-h-full max-w-full object-contain"
+      />
     );
   } else {
     // QR Code de entrada com a sala de espera: quem entra aparece com avatar e nome.

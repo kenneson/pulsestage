@@ -1,0 +1,166 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  activeDesign,
+  cleanPageText,
+  currentDesign,
+  DESIGN_LIMITS,
+  designBatches,
+  designedSlidesFromAi,
+  fitText,
+  normalizeDesignedSlide,
+  ORIGINAL_SLIDE,
+  reorderDesign,
+  SLIDE_PALETTES,
+  SLIDE_THEMES,
+  slidePalette,
+  slideTexts,
+  type SlideDesign,
+} from "../src/lib/domain/slide-design.ts";
+import { contrastRatio } from "../src/lib/domain/brand.ts";
+
+const BATCH = "8f2c1d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f";
+const OTHER = "1f2c1d3e-4b5a-4c6d-8e7f-9a0b1c2d3e4f";
+
+function design(over: Partial<SlideDesign> = {}): SlideDesign {
+  return {
+    version: 1,
+    batch: BATCH,
+    theme: "placa",
+    enabled: true,
+    slides: [
+      { layout: "cover", title: "Abertura" },
+      { layout: "bullets", title: "Pontos", bullets: ["Um", "Dois"] },
+      ORIGINAL_SLIDE,
+    ],
+    ...over,
+  };
+}
+
+test("lotes de páginas para a IA: de 3 em 3, o último menor", () => {
+  assert.deepEqual(designBatches(7), [[1, 2, 3], [4, 5, 6], [7]]);
+  assert.deepEqual(designBatches(3), [[1, 2, 3]]);
+  assert.deepEqual(designBatches(0), []);
+  assert.deepEqual(designBatches(4, 2), [[1, 2], [3, 4]]);
+});
+
+test("desenho vale só para o mesmo lote e com um slide por página", () => {
+  const deck = { slides_batch: BATCH, slide_count: 3 };
+  assert.ok(currentDesign(design(), deck));
+  assert.equal(currentDesign(design(), { ...deck, slides_batch: OTHER }), null);
+  assert.equal(currentDesign(design(), { ...deck, slide_count: 4 }), null);
+  assert.equal(currentDesign({ version: 2 }, deck), null);
+  assert.equal(currentDesign(null, deck), null);
+});
+
+test("telão só usa o desenho ligado e com algum slide desenhado", () => {
+  const deck = { slides_batch: BATCH, slide_count: 3 };
+  assert.equal(activeDesign(design({ enabled: false }), deck), null);
+  assert.equal(activeDesign(design({ slides: [ORIGINAL_SLIDE, ORIGINAL_SLIDE, ORIGINAL_SLIDE] }), deck), null);
+  assert.deepEqual(activeDesign(design(), deck)?.theme, "placa");
+});
+
+test("reordenar leva cada slide desenhado com a sua página", () => {
+  const next = reorderDesign(design(), [3, 1, 2], OTHER);
+  assert.equal(next.batch, OTHER);
+  assert.deepEqual(
+    next.slides.map((s) => s.layout),
+    ["original", "cover", "bullets"],
+  );
+});
+
+test("fitText encurta no fim de uma palavra com reticências", () => {
+  assert.equal(fitText("curto", 10), "curto");
+  const long = fitText("Uma frase bem comprida que não cabe no limite", 20);
+  assert.ok(long.length <= 20);
+  assert.ok(long.endsWith("…"));
+  assert.ok(!long.includes("  "));
+});
+
+test("texto da página: sem controles nem espaços sobrando, até o limite", () => {
+  assert.equal(cleanPageText("  Título\u0007\n\n\n\nItem   um \t  "), "Título\n\nItem um");
+  assert.equal(cleanPageText("x".repeat(5000)).length, 1500);
+});
+
+test("saída da IA: ajusta aos limites e o que não serve vira original", () => {
+  const bullets = normalizeDesignedSlide({
+    layout: "bullets",
+    title: "T".repeat(200),
+    bullets: Array.from({ length: 9 }, (_, i) => `Item ${i}`),
+    extra: "ignorado",
+  });
+  assert.equal(bullets.layout, "bullets");
+  if (bullets.layout === "bullets") {
+    assert.ok(bullets.title.length <= DESIGN_LIMITS.title);
+    assert.equal(bullets.bullets.length, DESIGN_LIMITS.bullets);
+  }
+  assert.deepEqual(normalizeDesignedSlide({ layout: "bullets", title: "Sem itens", bullets: [] }), ORIGINAL_SLIDE);
+  assert.deepEqual(normalizeDesignedSlide({ layout: "html", html: "<script>" }), ORIGINAL_SLIDE);
+  assert.deepEqual(normalizeDesignedSlide("texto"), ORIGINAL_SLIDE);
+  // Opcional ausente não aparece como chave.
+  assert.deepEqual(Object.keys(normalizeDesignedSlide({ layout: "section", title: "Parte 2" })), ["layout", "title"]);
+  // Números viram texto (valor de estatística).
+  const stats = normalizeDesignedSlide({ layout: "stats", items: [{ value: 42, label: "pessoas" }] });
+  assert.deepEqual(stats, { layout: "stats", items: [{ value: "42", label: "pessoas" }] });
+});
+
+test("lote da IA: casa por página e completa o que faltar", () => {
+  const slides = designedSlidesFromAi(
+    { slides: [{ page: 5, layout: "section", title: "B" }, { page: 4, layout: "cover", title: "A" }] },
+    [4, 5, 6],
+  );
+  assert.deepEqual(
+    slides.map((s) => s.layout),
+    ["cover", "section", "original"],
+  );
+  // Sem número de página, vale a ordem.
+  assert.deepEqual(
+    designedSlidesFromAi({ slides: [{ layout: "cover", title: "A" }] }, [1]).map((s) => s.layout),
+    ["cover"],
+  );
+  assert.deepEqual(designedSlidesFromAi({}, [1, 2]), [ORIGINAL_SLIDE, ORIGINAL_SLIDE]);
+});
+
+test("textos do slide em ordem de leitura", () => {
+  assert.deepEqual(slideTexts({ layout: "steps", title: "Como", steps: [{ heading: "1" }, { heading: "2", text: "fim" }] }), [
+    "Como",
+    "1",
+    "2",
+    "fim",
+  ]);
+  assert.deepEqual(slideTexts(ORIGINAL_SLIDE), []);
+});
+
+test("temas: texto, legenda e destaque legíveis (4,5:1)", () => {
+  for (const theme of SLIDE_THEMES) {
+    const p = SLIDE_PALETTES[theme];
+    assert.ok(contrastRatio(p.foreground, p.background) >= 4.5, `${theme} texto`);
+    assert.ok(contrastRatio(p.muted, p.background) >= 4.5, `${theme} legenda`);
+    assert.ok(contrastRatio(p.accent, p.background) >= 4.5, `${theme} destaque`);
+    assert.ok(contrastRatio(p.onAccent, p.accent) >= 4.5, `${theme} texto no destaque`);
+    assert.ok(contrastRatio(p.muted, p.surface) >= 4.5, `${theme} legenda no cartão`);
+  }
+});
+
+test("cor da marca entra no destaque, ajustada ao fundo do tema", () => {
+  const light = slidePalette("placa", "#ffd400");
+  assert.ok(contrastRatio(light.accent, SLIDE_PALETTES.placa.background) >= 4.5);
+  assert.ok(contrastRatio(light.onAccent, light.accent) >= 4.5);
+  const dark = slidePalette("noite", "#1d3a8a");
+  assert.ok(contrastRatio(dark.accent, SLIDE_PALETTES.noite.background) >= 4.5);
+  assert.deepEqual(slidePalette("papel", null), SLIDE_PALETTES.papel);
+  assert.deepEqual(slidePalette("papel", "azul"), SLIDE_PALETTES.papel);
+});
+
+test("limite de páginas por hora para a versão desenhada", async () => {
+  const { allowDesignPages, DESIGN_PAGES_PER_WINDOW, DESIGN_WINDOW_MS } = await import("../src/lib/domain/design-limit.ts");
+  const now = 1_000_000_000;
+  const full = Array.from({ length: DESIGN_PAGES_PER_WINDOW - 2 }, () => now - 1000);
+  assert.equal(allowDesignPages(full, 2, now).allowed, true);
+  assert.equal(allowDesignPages(full, 3, now).allowed, false);
+  // O que passou da janela não conta mais.
+  const old = Array.from({ length: DESIGN_PAGES_PER_WINDOW }, () => now - DESIGN_WINDOW_MS - 1);
+  const verdict = allowDesignPages(old, 3, now);
+  assert.equal(verdict.allowed, true);
+  assert.equal(verdict.history.length, 3);
+});

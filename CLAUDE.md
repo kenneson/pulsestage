@@ -214,6 +214,18 @@
   "Perguntas" (era "Enquetes"): "Adicionar pergunta" abre os tipos numa janela (`AddQuestionButton`); tocar na pergunta
   edita; ↑ ↓ e "⋯" (prévia, editar, excluir). Nomes: "interação" virou "pergunta", "analytics" virou "Resultados",
   "Visão geral" virou "Início" e "Guia" virou "Ajuda". Sala ao vivo: Participação recolhida.
+- **Versão desenhada dos slides** (“Criar versão bonita”, migration `20261213000000_slide_design.sql`): no envio do PDF,
+  `convert-pdf.ts` também extrai o texto de cada página (`sessions.slide_texts`). A IA não escreve HTML: devolve um
+  layout por página (`cover`, `section`, `bullets`, `statement`, `stats`, `columns`, `steps` ou `original`) com textos
+  curtos, validados e ajustados em `lib/domain/slide-design.ts` (`normalizeDesignedSlide`, limites, temas `placa|noite|
+  papel|sinal` com contraste testado e cor da marca no destaque). `sessions.slide_design` guarda tema, lote (`batch`),
+  `enabled` e um slide por página: a numeração não muda, então perguntas, notas, telão e sala ao vivo seguem iguais;
+  trocar o PDF apaga, reordenar e duplicar levam junto. O navegador pede lotes de 3 páginas
+  (`features/slides/design-actions.ts`, limite por speaker em `lib/domain/design-limit.ts`) e salva o deck no fim.
+  Padrão: só texto, no modelo de texto; `AI_VISION_MODEL` liga a visão (uma página por chamada; Groq
+  `qwen/qwen3.8-27b`); 429 espera o `retry-after`. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
+  `cqw`, Fraunces só no tema papel), `slide-face.tsx` (imagem ou desenho, usado no telão e na sala ao vivo),
+  `slide-design-panel.tsx` (criar, revisar, tema, ligar no telão) e `slide-edit-dialog.tsx` (texto com prévia).
 
 ## Mapa do código
 - `src/lib/domain/` regras puras (status, interações, palavras, resultados, métricas). Sem I/O.

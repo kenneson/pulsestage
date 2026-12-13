@@ -8,6 +8,8 @@ import { getLiveState, getPublicInteractions, getPublicSession, getSessionDeck, 
 import { getSlideUrls } from "@/lib/data/slides";
 import { getSessionPace } from "@/lib/data/display";
 import { buildDeck } from "@/lib/domain/deck";
+import { deckDesign } from "@/lib/domain/slide-design";
+import { getSessionBrand } from "@/lib/brand/server";
 import { getCurrentUser } from "@/lib/supabase/server";
 import { toResultsMap } from "@/lib/domain/results";
 import { liveStateSchema } from "@/lib/realtime/schemas";
@@ -43,7 +45,8 @@ export default async function DisplayPage({ params }: { params: Promise<{ id: st
     getCurrentUser(),
     getSessionPace(admin, id),
   ]);
-  const slideUrls = deckSession ? await getSlideUrls(admin, deckSession) : [];
+  const [slideUrls, brand] = await Promise.all([deckSession ? getSlideUrls(admin, deckSession) : [], getSessionBrand(id)]);
+  const design = deckSession ? deckDesign(deckSession.slide_design, deckSession, brand?.color ?? null) : null;
   const initialLive = liveStateSchema.safeParse(live);
 
   return (
@@ -57,6 +60,7 @@ export default async function DisplayPage({ params }: { params: Promise<{ id: st
         feedbackUrl={feedbackUrl(id)}
         deck={buildDeck(slideUrls.length, interactions)}
         slideUrls={slideUrls}
+        design={design}
         canControl={Boolean(user && deckSession && user.id === deckSession.speaker_id)}
         pace={pace}
       />

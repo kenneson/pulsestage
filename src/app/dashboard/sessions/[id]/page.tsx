@@ -41,6 +41,9 @@ import { InteractionsEditor, type EditorItem } from "@/components/builder/intera
 import { draftFromRow } from "@/components/builder/draft";
 import { parseSlideNotes, visibleSlideNotes } from "@/lib/domain/slide-notes";
 import { SlidesEditor, type SlideDeckInteraction } from "@/components/slides/slides-editor";
+import { SlideDesignPanel } from "@/components/slides/slide-design-panel";
+import { currentDesign } from "@/lib/domain/slide-design";
+import { getSessionBrand } from "@/lib/brand/server";
 import { getSlideUrls } from "@/lib/data/slides";
 import { getRaffleState } from "@/lib/data/raffle";
 import { RaffleEditor } from "@/components/raffle/raffle-editor";
@@ -219,7 +222,8 @@ export default async function SessionBuilderPage({
       </>
     );
   } else if (step === "slides") {
-    const slideUrls = await getSlideUrls(supabase, session);
+    const aiReady = isAIConfigured();
+    const [slideUrls, brand] = await Promise.all([getSlideUrls(supabase, session), getSessionBrand(id)]);
     const deckInteractions: SlideDeckInteraction[] = items.flatMap((row) => {
       const pub = toPublicInteraction(row, row.options);
       return pub ? [{ id: pub.id, type: pub.type, title: pub.title, afterSlide: pub.afterSlide }] : [];
@@ -238,6 +242,18 @@ export default async function SessionBuilderPage({
             canReorder={status === "draft"}
           />,
         )}
+        {/* Versão desenhada pela IA: com IA configurada (ou um desenho já salvo), slides enviados e sessão editável. */}
+        {(aiReady || session.slide_design) && !readOnly && session.slides_batch && slideUrls.length > 0 ? (
+          <SlideDesignPanel
+            key={session.slides_batch}
+            sessionId={id}
+            batch={session.slides_batch}
+            slideUrls={slideUrls}
+            initial={currentDesign(session.slide_design, session)}
+            brandColor={brand?.color ?? null}
+            live={status !== "draft"}
+          />
+        ) : null}
         {footer("slides")}
       </>
     );

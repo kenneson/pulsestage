@@ -1113,7 +1113,9 @@ export type Database = {
           rehearsal_of: string | null
           scheduled_at: string | null
           slide_count: number
+          slide_design: Json | null
           slide_notes: Json
+          slide_texts: Json | null
           slides_batch: string | null
           slides_format: string | null
           speaker_id: string
@@ -1147,7 +1149,9 @@ export type Database = {
           rehearsal_of?: string | null
           scheduled_at?: string | null
           slide_count?: number
+          slide_design?: Json | null
           slide_notes?: Json
+          slide_texts?: Json | null
           slides_batch?: string | null
           slides_format?: string | null
           speaker_id: string
@@ -1181,7 +1185,9 @@ export type Database = {
           rehearsal_of?: string | null
           scheduled_at?: string | null
           slide_count?: number
+          slide_design?: Json | null
           slide_notes?: Json
+          slide_texts?: Json | null
           slides_batch?: string | null
           slides_format?: string | null
           speaker_id?: string

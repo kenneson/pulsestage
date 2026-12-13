@@ -158,6 +158,7 @@ export default async function GuidePage() {
             <p>{t.rich("slides.position", tags)}</p>
             <p>{t.rich("slides.reorder", tags)}</p>
             <p>{t.rich("slides.notes", tags)}</p>
+            <p>{t.rich("slides.design", tags)}</p>
           </Section>
 
           <Section id="ao-vivo" title={titles.live}>
