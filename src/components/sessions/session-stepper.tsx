@@ -127,8 +127,9 @@ export function SessionStepper({
                   aria-hidden
                   className={cn(
                     "absolute left-[calc(50%+1.125rem)] right-[calc(-50%+1.125rem)] top-[calc(1.35rem-2px)]",
-                    state === "done" ? "h-[5px] bg-primary" : "border-t-[4px] border-dashed border-input",
+                    state === "done" ? "line-fill h-[5px] bg-primary" : "border-t-[4px] border-dashed border-input",
                   )}
+                  style={state === "done" ? { animationDelay: `${index * 90}ms` } : undefined}
                 />
               ) : null}
               {disabled ? (

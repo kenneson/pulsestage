@@ -245,6 +245,9 @@ Lista com borda de 2px em cima e embaixo, linhas de 1px entre os itens, marcador
 - **Do** escrever o estado ao lado de toda cor de estado.
 - **Do** rotular dados de demonstração como simulados.
 - **Do** respeitar `prefers-reduced-motion`.
+- **Do** no painel, mover só o que mudou: página nova entra subindo 8 px; cartões e listas em sequência (40 ms entre
+  itens, no máximo 360 ms); menus e diálogos abrem com escala de 0,97 a 1 (no celular, sobem de baixo); a linha de
+  metrô preenche o trecho feito; slide desenhado entra com mola quando chega da IA. Nada em loop no painel.
 
 ### Don't:
 - **Don't** inventar depoimentos, logos ou números de uso.

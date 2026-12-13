@@ -172,7 +172,12 @@
   sala ao vivo); a análise e o relatório ficam estáticos. Celular: troca de tela por `AnimatePresence`, alternativas
   em sequência com toque, ranking que "voa" (`layoutId`). Telão: troca de tela (slide → slide é direta), código de
   entrada letra a letra, ranking do quiz com mola e pontos contando, perguntas da plateia que reordenam. Sala ao vivo:
-  pílula do "No telão agora" desliza (`layoutId`). Regras visuais em `DESIGN.md`.
+  pílula do "No telão agora" desliza (`layoutId`). Painel: troca de página em `app/dashboard/template.tsx` (sobe 8 px e
+  aparece; o template remonta por rota e não deixa `transform` no fim, então elementos fixos seguem no lugar); em CSS
+  (`globals.css`, vale em componente de servidor) `.stagger-in` (filhos em sequência: cartões do Início e dos Resultados,
+  lista de sessões), `.menu-pop` (menu "⋯"), `.line-fill` (trecho feito da linha de metrô das etapas) e a abertura de
+  todo `<dialog>` (escala no computador, sobe de baixo no celular); na "Criar versão bonita", cada slide entra na grade
+  quando o lote dele volta da IA. Regras visuais em `DESIGN.md`.
 - **Sala de espera e resultado do quiz** (sem migration): no QR Code de entrada, o telão (`components/display/join-lobby.tsx`)
   busca `/api/session/[id]/lobby` (secret key; só quando `screenContent` dá `join`, em rascunho ou ao vivo; releitura de
   3 s, pois em rascunho o telão não lê o estado ao vivo, e na hora quando `participant_count` muda) e mostra as 48 pessoas

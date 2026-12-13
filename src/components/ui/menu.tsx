@@ -84,7 +84,7 @@ export function Menu({
           id={id}
           role="menu"
           aria-label={label}
-          className="absolute right-0 top-full z-40 mt-1.5 flex min-w-52 flex-col rounded-lg border bg-card p-1 text-card-foreground shadow-lg max-md:left-0 max-md:right-auto max-md:w-full"
+          className="menu-pop absolute right-0 top-full z-40 mt-1.5 flex min-w-52 flex-col rounded-lg border bg-card p-1 text-card-foreground shadow-lg max-md:left-0 max-md:right-auto max-md:w-full"
         >
           {items.map((item) => (
             <button

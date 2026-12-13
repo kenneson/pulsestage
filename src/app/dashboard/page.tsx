@@ -200,7 +200,7 @@ export default async function DashboardPage() {
       {isNew && showSteps ? checklist : null}
 
       {!isNew ? (
-        <section aria-label={t("summary")} className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <section aria-label={t("summary")} className="stagger-in grid grid-cols-2 gap-4 lg:grid-cols-4">
           <StatCard
             label={t("stats.sessions")}
             value={formatInt(sessions.length, locale)}

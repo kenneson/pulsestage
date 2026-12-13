@@ -18,7 +18,9 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Menu } from "@/components/ui/menu";
-import { Progress } from "@/components/ui/misc";
+import { Progress, Skeleton } from "@/components/ui/misc";
+import * as m from "motion/react-m";
+import { SPRING } from "@/components/motion/presets";
 import { useConfirm } from "@/components/ui/confirm-dialog";
 import { EditIcon, ImageIcon, MoreIcon, RefreshIcon, SparklesIcon, TrashIcon } from "@/components/icons";
 import { DesignedSlideView } from "./designed-slide";
@@ -59,6 +61,8 @@ export function SlideDesignPanel({
   const [iconStyle, setIconStyle] = useState<SlideIconStyle>(initial?.iconStyle ?? "lucide");
   const [artStyle, setArtStyle] = useState<SlideArtStyle>(initial?.artStyle ?? "material");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  // Slides que já voltaram da IA durante a geração (null = ainda não): aparecem na grade um a um.
+  const [arriving, setArriving] = useState<(DesignedSlide | null)[] | null>(null);
   const [busySlide, setBusySlide] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
@@ -101,19 +105,23 @@ export function SlideDesignPanel({
     const slides: DesignedSlide[] = Array.from({ length: count }, () => ORIGINAL_SLIDE);
     let done = 0;
     setProgress({ done, total: count });
+    setArriving(Array.from({ length: count }, () => null));
     for (const pages of designBatches(count)) {
       if (stopRef.current) break;
       const result = await designSlidesBatchAction(sessionId, { pages });
       if (!result.ok) {
         toast.error(result.error);
         setProgress(null);
+        setArriving(null);
         return;
       }
       pages.forEach((page, i) => (slides[page - 1] = result.data.slides[i] ?? ORIGINAL_SLIDE));
       done += pages.length;
       setProgress({ done, total: count });
+      setArriving([...slides.map((slide, i) => (i < done ? slide : null))]);
     }
     setProgress(null);
+    setArriving(null);
     if (stopRef.current) {
       toast(t("stopped"));
       return;
@@ -295,6 +303,22 @@ export function SlideDesignPanel({
         </Button>
       </div>
       <Progress value={(progress.done / progress.total) * 100} />
+      {arriving ? (
+        <ol className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-hidden>
+          {arriving.map((slide, index) => (
+            <li key={index} className="overflow-hidden rounded-lg border">
+              {slide ? (
+                // Chegou da IA: entra com mola no lugar do esqueleto.
+                <m.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING.soft}>
+                  <DesignedSlideView slide={slide} design={look} originalUrl={slideUrls[index]} alt="" />
+                </m.div>
+              ) : (
+                <Skeleton className="aspect-video w-full rounded-none" />
+              )}
+            </li>
+          ))}
+        </ol>
+      ) : null}
     </div>
   ) : null;
 
@@ -376,7 +400,8 @@ export function SlideDesignPanel({
       {artPicker}
       {progressBar}
 
-      <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      {/* Gerando de novo: a grade de cima (que vai se preenchendo) substitui esta até o fim. */}
+      <ol className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", arriving && "hidden")}>
         {design.slides.map((slide, index) => {
           const isOriginal = slide.layout === "original";
           const alt = t("slideAlt", { number: index + 1, text: slideTexts(slide).join(". ") || tSlides("slideAlt", { number: index + 1 }) });

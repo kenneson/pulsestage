@@ -226,7 +226,7 @@ export default async function SessionAnalyticsPage({
         <Alert tone="info">{t("partial")}</Alert>
       ) : null}
 
-      <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <section className="stagger-in grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard
           label={t("stats.participants")}
           value={formatInt(overview.participants, locale)}

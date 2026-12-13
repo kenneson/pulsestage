@@ -610,3 +610,87 @@ html {
 .dark .placa-rule {
   border-color: var(--border);
 }
+
+/* ---------------------------------------------------------------------------
+   Movimento do painel (DESIGN.md: o movimento explica uma mudança de estado). Em CSS para valer também em
+   componentes de servidor: cartões e listas entram em sequência, diálogos e menus abrem com escala, a linha de
+   metrô das etapas se preenche. Com movimento reduzido, só esmaecimentos curtos.
+   --------------------------------------------------------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+
+@keyframes line-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Filhos diretos entram um depois do outro (até o 10º; os demais com o último atraso). */
+  .stagger-in > * {
+    animation: rise-in 0.42s cubic-bezier(0.23, 1, 0.32, 1) both;
+  }
+  .stagger-in > :nth-child(2) { animation-delay: 40ms; }
+  .stagger-in > :nth-child(3) { animation-delay: 80ms; }
+  .stagger-in > :nth-child(4) { animation-delay: 120ms; }
+  .stagger-in > :nth-child(5) { animation-delay: 160ms; }
+  .stagger-in > :nth-child(6) { animation-delay: 200ms; }
+  .stagger-in > :nth-child(7) { animation-delay: 240ms; }
+  .stagger-in > :nth-child(8) { animation-delay: 280ms; }
+  .stagger-in > :nth-child(9) { animation-delay: 320ms; }
+  .stagger-in > :nth-child(n + 10) { animation-delay: 360ms; }
+
+  .menu-pop {
+    animation: menu-in 0.16s ease-out both;
+    transform-origin: top right;
+  }
+
+  /* Trecho feito da linha de metrô: preenche da esquerda (atraso por trecho no estilo inline). */
+  .line-fill {
+    animation: line-fill 0.6s cubic-bezier(0.23, 1, 0.32, 1) both;
+    transform-origin: left;
+  }
+
+  /* Diálogos: no computador surgem com escala; no celular sobem de baixo (as folhas já têm a sua regra). */
+  @media (min-width: 768px) {
+    dialog[open] {
+      animation: pop-in 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    dialog[open]::backdrop {
+      animation: fade-in 0.2s ease-out;
+    }
+  }
+  @media (max-width: 767.98px) {
+    dialog[open]:not(.app-sheet) {
+      animation: sheet-up 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+    }
+    dialog[open]:not(.app-sheet)::backdrop {
+      animation: fade-in 0.2s ease-out;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger-in > *,
+  .menu-pop {
+    animation: fade-in 0.2s ease-out both;
+  }
+}
