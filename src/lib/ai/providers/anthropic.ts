@@ -4,7 +4,16 @@ import { AIProviderError, providerErrorMessage, retryAfterMs, type AIProvider, t
 
 const responseSchema = z.object({
   content: z.array(z.object({ type: z.string(), text: z.string().optional() })),
+  stop_reason: z.string().nullish(),
 });
+
+/**
+ * Família 5 em diante (Haiku/Sonnet/Opus 5.x, Fable, Mythos): pensam por padrão, recusam `temperature` fora do
+ * padrão (400) e aceitam `output_config.effort`. Modelos anteriores seguem com temperatura.
+ */
+function isCurrentFamily(model: string): boolean {
+  return /^claude-(?:(?:haiku|sonnet|opus)-5|fable|mythos)/.test(model);
+}
 
 export class AnthropicProvider implements AIProvider {
   readonly name = "anthropic";
@@ -15,6 +24,7 @@ export class AnthropicProvider implements AIProvider {
   ) {}
 
   async complete(system: string, user: string, { temperature, images, maxTokens }: CompleteOptions): Promise<string> {
+    const current = isCurrentFamily(this.model);
     const content = images?.length
       ? [
           ...images.map((image) => ({
@@ -33,8 +43,10 @@ export class AnthropicProvider implements AIProvider {
       },
       body: JSON.stringify({
         model: this.model,
-        max_tokens: maxTokens ?? 2000,
-        temperature,
+        // O raciocínio conta no limite de saída: folga para pensar e ainda devolver o JSON inteiro.
+        max_tokens: current ? Math.max((maxTokens ?? 2000) * 3, 8000) : (maxTokens ?? 2000),
+        // Tarefas curtas e bem especificadas: esforço baixo (mais rápido e barato); sem temperatura (400 nesses modelos).
+        ...(current ? { output_config: { effort: "low" } } : { temperature }),
         system,
         messages: [{ role: "user", content }],
       }),
@@ -49,7 +61,11 @@ export class AnthropicProvider implements AIProvider {
           .map((block) => block.text ?? "")
           .join("")
       : "";
-    if (!text) throw new AIProviderError("Resposta vazia do provedor de IA.");
+    if (!text) {
+      const reason = parsed.success ? parsed.data.stop_reason : null;
+      throw new AIProviderError(reason === "refusal" ? "O provedor de IA recusou o pedido." : "Resposta vazia do provedor de IA.");
+    }
+    if (parsed.success && parsed.data.stop_reason === "max_tokens") throw new AIProviderError("A resposta da IA veio cortada (limite de tokens).");
     return text;
   }
 }

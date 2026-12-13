@@ -226,3 +226,22 @@ test("ilustrações: um SVG por chave nos dois estilos, sem script", async () =>
     }
   }
 });
+
+test("números: cabem numa linha no cartão, todos do mesmo tamanho; 4 longos viram 2×2", async () => {
+  const { statsLayout } = await import("../src/lib/domain/slide-design.ts");
+  // Caso da captura: "+10.000" estourava o cartão com 4 colunas.
+  const four = statsLayout(["+10.000", "20 anos", "3", "4"], true);
+  assert.equal(four.columns, 2);
+  assert.equal(four.compact, true);
+  // Cartão deitado: o ícone ocupa parte da largura.
+  const cardWidth = (87 - 2) / 2 - 5.2 - 7;
+  assert.ok(four.valueCqw * 0.62 * "+10.000".length <= cardWidth);
+  // Curtos: uma linha de quatro, tamanho padrão.
+  assert.deepEqual(statsLayout(["3", "4", "72", "81%"]), { columns: 4, valueCqw: 6, compact: false });
+  // Um número só: grande.
+  assert.equal(statsLayout(["-38%"]).valueCqw, 12);
+  // Muito longo em três colunas: encolhe para caber.
+  const long = statsLayout(["R$ 2,5 milhões", "1", "2"]);
+  assert.equal(long.columns, 3);
+  assert.ok(long.valueCqw * 0.62 * "R$ 2,5 milhões".length <= (87 - 4) / 3 - 5.2 + 0.01);
+});

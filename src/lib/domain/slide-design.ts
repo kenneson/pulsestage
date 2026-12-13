@@ -407,3 +407,38 @@ export function deckDesign(
     artStyle: active.artStyle,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Layout dos números ("stats")
+// ---------------------------------------------------------------------------
+
+/** Largura útil do slide para o conteúdo (100 cqw menos as margens laterais do layout). */
+const CONTENT_WIDTH_CQW = 87;
+const STAT_GAP_CQW = 2;
+const STAT_PADDING_CQW = 5.2;
+/** Largura média de um caractere da Overpass extra negrito, em fração do tamanho da letra. */
+const DISPLAY_CHAR_EM = 0.62;
+const STAT_BASE_CQW: Record<number, number> = { 1: 12, 2: 9, 3: 7.4, 4: 6 };
+/** Ícone ao lado do número no cartão deitado (5 cqw) mais o espaço entre eles. */
+const STAT_ICON_CQW = 7;
+
+/**
+ * Colunas e tamanho (em cqw) dos números de um slide "stats": todos do mesmo tamanho, o maior que deixa o número
+ * mais longo numa linha só dentro do cartão. Quatro números longos viram uma grade 2×2.
+ */
+export function statsLayout(
+  values: readonly string[],
+  withIcons = false,
+): { columns: number; valueCqw: number; compact: boolean } {
+  const count = Math.min(Math.max(values.length, 1), DESIGN_LIMITS.stats);
+  const longest = Math.max(1, ...values.map((v) => v.trim().length));
+  const columns = count === 4 && longest > 5 ? 2 : count;
+  // Grade 2×2: cartões deitados (ícone ao lado do número) para as duas linhas caberem na altura do slide.
+  const compact = columns === 2 && count === 4;
+  const card =
+    (CONTENT_WIDTH_CQW - (columns - 1) * STAT_GAP_CQW) / columns - STAT_PADDING_CQW - (compact && withIcons ? STAT_ICON_CQW : 0);
+  const fit = card / (longest * DISPLAY_CHAR_EM);
+  const base = STAT_BASE_CQW[count] ?? 6;
+  // Para baixo: arredondar para cima poderia passar alguns centésimos da largura do cartão.
+  return { columns, valueCqw: Math.floor(Math.min(base, compact ? 6.4 : base, fit) * 10) / 10, compact };
+}

@@ -145,6 +145,9 @@ export async function suggestInteractions(
 export async function designSlides(input: SlideDesignInput, providers: SlideDesignProviders): Promise<DesignedSlide[]> {
   const { slides, trace } = await runSlideDesign(input, providers);
   // Sem conteúdo dos slides no log: só o caminho que o lote seguiu.
-  console.info(`[design-slides] rascunho: ${trace.draft}; revisado: ${trace.reviewed ? "sim" : "não"}`);
+  console.info(
+    `[design-slides] rascunho: ${trace.draft}; revisado: ${trace.reviewed ? "sim" : "não"}` +
+      (trace.reviewError ? `; motivo: ${trace.reviewError}` : ""),
+  );
   return slides;
 }

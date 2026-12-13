@@ -4,7 +4,7 @@ import * as m from "motion/react-m";
 import { Fraunces } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { SPRING, STAGGER_S } from "@/components/motion/presets";
-import type { DeckDesign, DesignedSlide, SlidePalette } from "@/lib/domain/slide-design";
+import { statsLayout, type DeckDesign, type DesignedSlide, type SlidePalette } from "@/lib/domain/slide-design";
 import type { SlideIcon as SlideIconKey, SlideIconStyle } from "@/lib/domain/slide-icons";
 import { SlideIcon } from "./slide-icon";
 import { slideArtUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
@@ -233,45 +233,63 @@ function Body({
         </div>
       );
 
-    case "stats":
+    case "stats": {
+      // Mesmo tamanho para todos, o maior que cabe numa linha (o domínio calcula; 4 longos viram 2×2 deitado).
+      const withIcons = iconStyle !== "none" && slide.items.some((item) => item.icon);
+      const { columns, valueCqw, compact } = statsLayout(
+        slide.items.map((item) => item.value),
+        withIcons,
+      );
+      const single = slide.items.length === 1;
+      const iconTile = (name: SlideIconKey | undefined) =>
+        withIcons ? (
+          // Sem ícone neste item, o espaço fica reservado: os números se alinham entre os cartões.
+          <span
+            aria-hidden
+            className={cn(
+              "grid shrink-0 place-items-center rounded-[0.8cqw] text-[var(--s-accent)]",
+              single ? "size-[6.5cqw]" : compact ? "size-[5cqw]" : "size-[4.4cqw]",
+              !compact && "mb-[0.8cqw]",
+            )}
+            style={name ? { background: `color-mix(in srgb, ${palette.accent} 14%, transparent)` } : undefined}
+          >
+            {name ? glyph(name, single ? "size-[3.8cqw]" : compact ? "size-[2.9cqw]" : "size-[2.6cqw]") : null}
+          </span>
+        ) : null;
       return (
         <Frame title={slide.title} serif={serif} animated={animated} center={!slide.title}>
-          <div className="grid gap-[2cqw]" style={{ gridTemplateColumns: `repeat(${slide.items.length}, minmax(0, 1fr))` }}>
+          <div
+            className={cn("grid", compact ? "gap-[1.6cqw]" : "gap-[2cqw]")}
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          >
             {slide.items.map((item, i) => (
               <Reveal
                 key={i}
                 animated={animated}
                 index={i + 1}
-                className="flex flex-col gap-[1cqw] rounded-[1.2cqw] border-[0.12cqw] border-[var(--s-line)] bg-[var(--s-surface)] px-[2.6cqw] py-[3cqw]"
+                className={cn(
+                  "flex rounded-[1.2cqw] border-[0.12cqw] border-[var(--s-line)] bg-[var(--s-surface)] px-[2.6cqw]",
+                  compact ? "flex-row items-center gap-[2cqw] py-[2cqw]" : "flex-col gap-[1cqw] py-[3cqw]",
+                )}
               >
-                {item.icon && iconStyle !== "none" ? (
+                {iconTile(item.icon)}
+                <span className={cn("flex min-w-0 flex-col", compact ? "gap-[0.7cqw]" : "gap-[1cqw]")}>
                   <span
-                    aria-hidden
-                    className={cn(
-                      "mb-[0.8cqw] grid place-items-center rounded-[0.8cqw] text-[var(--s-accent)]",
-                      slide.items.length === 1 ? "size-[6.5cqw]" : "size-[4.4cqw]",
-                    )}
-                    style={{ background: `color-mix(in srgb, ${palette.accent} 14%, transparent)` }}
+                    className="whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.03em] text-[var(--s-accent)] tabular-nums"
+                    style={{ fontSize: `${valueCqw}cqw` }}
                   >
-                    {glyph(item.icon, slide.items.length === 1 ? "size-[3.8cqw]" : "size-[2.6cqw]")}
+                    {item.value}
                   </span>
-                ) : null}
-                <span
-                  className={cn(
-                    "font-display font-extrabold leading-none tracking-[-0.03em] text-[var(--s-accent)] tabular-nums",
-                    slide.items.length === 1 ? "text-[12cqw]" : slide.items.length >= 4 ? "text-[5.4cqw]" : "text-[7.4cqw]",
-                  )}
-                >
-                  {item.value}
-                </span>
-                <span className={cn("leading-snug text-[var(--s-muted)]", slide.items.length === 1 ? "text-[2.8cqw]" : "text-[2.1cqw]")}>
-                  {item.label}
+                  <span className={cn("text-pretty leading-snug text-[var(--s-muted)]", single ? "text-[2.8cqw]" : "text-[2.1cqw]")}>
+                    {item.label}
+                  </span>
                 </span>
               </Reveal>
             ))}
           </div>
         </Frame>
       );
+    }
 
     case "columns":
       return (

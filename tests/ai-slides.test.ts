@@ -55,8 +55,8 @@ test("rascunho falhou (limite do Groq): Claude faz o lote sozinho", async () => 
 
 test("revisão falhou: fica o rascunho", async () => {
   const groq = fake("groq", () => draftJson);
-  const { slides, trace } = await runSlideDesign(input, { text: groq, vision: null, review: failing(500) }, noWait);
-  assert.deepEqual(trace, { draft: "text", reviewed: false });
+  const { slides, trace } = await runSlideDesign(input, { text: groq, vision: null, review: failing(400) }, noWait);
+  assert.deepEqual(trace, { draft: "text", reviewed: false, reviewError: "400 erro" });
   assert.equal(slides[0]?.layout, "bullets");
 });
 

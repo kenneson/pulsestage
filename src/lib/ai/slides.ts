@@ -103,7 +103,12 @@ export type SlideDesignProviders = {
 export type SlideDesignInput = { pages: readonly SlidePageInput[]; images: readonly AIImage[]; locale: Locale };
 
 /** O que aconteceu no lote (para o log do servidor; a tela só recebe os slides). */
-export type SlideDesignTrace = { draft: "vision" | "text" | "review" | "none"; reviewed: boolean };
+export type SlideDesignTrace = {
+  draft: "vision" | "text" | "review" | "none";
+  reviewed: boolean;
+  /** por que a revisão não valeu (status e mensagem do provedor; nada do conteúdo dos slides) */
+  reviewError?: string;
+};
 
 /**
  * Versão desenhada de um lote de páginas (uma página = um slide, na ordem pedida), em duas etapas:
@@ -189,8 +194,10 @@ export async function runSlideDesign(
         slide.layout === "original" && draft[i]?.layout !== "original" && !rawLooksOriginal(raw, pageNumbers[i]!) ? draft[i]! : slide,
       );
       return { slides: merged, trace: { draft: source, reviewed: true } };
-    } catch {
-      return { slides: draft, trace: { draft: source, reviewed: false } };
+    } catch (error) {
+      const reviewError =
+        error instanceof AIProviderError ? `${error.status ?? "-"} ${error.message}` : error instanceof Error ? error.name : "erro";
+      return { slides: draft, trace: { draft: source, reviewed: false, reviewError } };
     }
   }
   if (draft) return { slides: draft, trace: { draft: source, reviewed: false } };
