@@ -7,6 +7,8 @@ import { SPRING, STAGGER_S } from "@/components/motion/presets";
 import type { DeckDesign, DesignedSlide, SlidePalette } from "@/lib/domain/slide-design";
 import type { SlideIcon as SlideIconKey, SlideIconStyle } from "@/lib/domain/slide-icons";
 import { SlideIcon } from "./slide-icon";
+import { slideArtUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
+import { SLIDE_ART_MATERIAL } from "./slide-art-material.generated";
 
 // Slide desenhado: uma tela 16:9 cujas medidas são frações da largura (cqw), então o mesmo slide serve
 // ao telão, à sala ao vivo e às miniaturas. Só React e texto: nada de HTML vindo da IA.
@@ -71,13 +73,18 @@ function Body({
   serif,
   animated,
   iconStyle,
+  artStyle,
 }: {
   slide: DesignedSlide;
   palette: SlidePalette;
   serif: boolean;
   animated: boolean;
   iconStyle: SlideIconStyle;
+  artStyle: SlideArtStyle;
 }) {
+  // Ilustração ao lado do texto (capa, seção, frase e tópicos): o texto fica na parte esquerda.
+  const artKey = "art" in slide && slide.art && artStyle !== "none" ? slide.art : null;
+  const art = artKey && artStyle !== "none" ? { key: artKey, style: artStyle } : null;
   // Ícone do item no estilo do deck (ou nada, com "Sem ícones" ou sem ícone escolhido).
   const glyph = (name: SlideIconKey | undefined, className: string) =>
     name && iconStyle !== "none" ? <SlideIcon name={name} variant={iconStyle} className={className} /> : null;
@@ -89,13 +96,14 @@ function Body({
       return palette.boldCover ? (
         // Assinatura "placa": campo na cor de destaque com a borda embutida.
         <div className="absolute inset-0 bg-[var(--s-accent)] p-[1.6cqw] text-[var(--s-on-accent)]">
-          <div className="flex h-full flex-col justify-end gap-[1.6cqw] rounded-[1.4cqw] border-[0.32cqw] border-[var(--s-on-accent)] px-[5cqw] py-[4.5cqw]">
+          <div className="relative flex h-full flex-col justify-end gap-[1.6cqw] rounded-[1.4cqw] border-[0.32cqw] border-[var(--s-on-accent)] px-[5cqw] py-[4.5cqw]">
+            {art ? <ArtFigure art={art} palette={palette} onAccent animated={animated} className="right-[4cqw] top-[42%] size-[28cqw]" /> : null}
             <Reveal animated={animated}>
-              <Title serif={serif} className="max-w-[80%] text-[6cqw]">{slide.title}</Title>
+              <Title serif={serif} className={cn("text-[6cqw]", art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
             </Reveal>
             {slide.subtitle ? (
               <Reveal animated={animated} index={1}>
-                <p className="max-w-[70%] text-[2.3cqw] leading-snug opacity-90">{slide.subtitle}</p>
+                <p className={cn("text-[2.3cqw] leading-snug opacity-90", art ? "max-w-[55%]" : "max-w-[70%]")}>{slide.subtitle}</p>
               </Reveal>
             ) : null}
             {slide.meta ? (
@@ -110,13 +118,14 @@ function Body({
           className="absolute inset-0 flex flex-col justify-end gap-[1.6cqw] px-[6.5cqw] py-[6cqw]"
           style={{ background: `radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, ${palette.glow} 22%, ${palette.background}) 0%, ${palette.background} 60%)` }}
         >
+          {art ? <ArtFigure art={art} palette={palette} animated={animated} className="right-[7cqw] top-1/2 size-[30cqw]" /> : null}
           <Reveal animated={animated}>
             <span aria-hidden className="mb-[2.4cqw] block h-[0.5cqw] w-[9cqw] rounded-full bg-[var(--s-accent)]" />
-            <Title serif={serif} className="max-w-[82%] text-[6cqw]">{slide.title}</Title>
+            <Title serif={serif} className={cn("text-[6cqw]", art ? "max-w-[56%]" : "max-w-[82%]")}>{slide.title}</Title>
           </Reveal>
           {slide.subtitle ? (
             <Reveal animated={animated} index={1}>
-              <p className="max-w-[70%] text-[2.3cqw] leading-snug text-[var(--s-muted)]">{slide.subtitle}</p>
+              <p className={cn("text-[2.3cqw] leading-snug text-[var(--s-muted)]", art ? "max-w-[55%]" : "max-w-[70%]")}>{slide.subtitle}</p>
             </Reveal>
           ) : null}
           {slide.meta ? (
@@ -135,6 +144,7 @@ function Body({
             palette.boldCover && "bg-[var(--s-accent)] text-[var(--s-on-accent)]",
           )}
         >
+          {art ? <ArtFigure art={art} palette={palette} onAccent={palette.boldCover} animated={animated} className="right-[8cqw] top-1/2 size-[26cqw]" /> : null}
           {/* Estação da linha de metrô: aqui começa uma parte (com o ícone da parte, se houver). */}
           {slide.icon && iconStyle !== "none" ? (
             <Reveal animated={animated}>
@@ -155,11 +165,11 @@ function Body({
             />
           </Reveal>
           <Reveal animated={animated} index={1}>
-            <Title serif={serif} className="max-w-[80%] text-[5.4cqw]">{slide.title}</Title>
+            <Title serif={serif} className={cn("text-[5.4cqw]", art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
           </Reveal>
           {slide.subtitle ? (
             <Reveal animated={animated} index={2}>
-              <p className={cn("max-w-[65%] text-[2.2cqw] leading-snug", palette.boldCover ? "opacity-90" : "text-[var(--s-muted)]")}>
+              <p className={cn("text-[2.2cqw] leading-snug", art ? "max-w-[55%]" : "max-w-[65%]", palette.boldCover ? "opacity-90" : "text-[var(--s-muted)]")}>
                 {slide.subtitle}
               </p>
             </Reveal>
@@ -169,8 +179,8 @@ function Body({
 
     case "bullets":
       return (
-        <Frame title={slide.title} serif={serif} animated={animated}>
-          <ul className={cn("flex flex-col gap-[0.75em] leading-snug", bulletSize(slide.bullets.map((b) => b.text)))}>
+        <Frame title={slide.title} serif={serif} animated={animated} art={art ? <ArtFigure art={art} palette={palette} animated={animated} className="right-[6.5cqw] top-[58%] size-[22cqw]" /> : null}>
+          <ul className={cn("flex flex-col gap-[0.75em] leading-snug", art && "max-w-[62%]", bulletSize(slide.bullets.map((b) => b.text)))}>
             {slide.bullets.map((bullet, i) => (
               <li key={i}>
                 <Reveal animated={animated} index={i + 1} className="flex items-start gap-[0.6em]">
@@ -197,6 +207,7 @@ function Body({
     case "statement":
       return (
         <div className="absolute inset-0 flex flex-col justify-center gap-[2.4cqw] px-[8cqw]">
+          {art ? <ArtFigure art={art} palette={palette} animated={animated} className="right-[7cqw] top-1/2 size-[24cqw]" /> : null}
           <Reveal animated={animated}>
             <span aria-hidden className="block font-display text-[9cqw] font-extrabold leading-[0.6] text-[var(--s-accent)]">
               “
@@ -205,7 +216,8 @@ function Body({
           <Reveal animated={animated} index={1}>
             <p
               className={cn(
-                "max-w-[88%] text-balance font-display font-bold leading-[1.15] tracking-[-0.01em]",
+                "text-balance font-display font-bold leading-[1.15] tracking-[-0.01em]",
+                art ? "max-w-[60%]" : "max-w-[88%]",
                 slide.text.length > 140 ? "text-[3.3cqw]" : "text-[4.2cqw]",
                 serif && "font-[family-name:var(--font-slide-serif)] font-medium",
               )}
@@ -319,22 +331,89 @@ function Body({
   }
 }
 
+/**
+ * Ilustração do slide, à direita, centralizada no ponto dado pela classe. 3D e plano: SVG estático do Fluent
+ * Emoji (MIT). Material: composição desenhada aqui com as cores do tema (círculos de fundo, cartão e o Material
+ * Symbol no centro). No telão entra com uma mola leve; nas prévias fica parada.
+ */
+function ArtFigure({
+  art,
+  palette,
+  onAccent = false,
+  animated,
+  className,
+}: {
+  art: { key: SlideArt; style: Exclude<SlideArtStyle, "none"> };
+  palette: SlidePalette;
+  /** sobre o campo na cor de destaque (capa e seção do tema Placa): as cores se invertem */
+  onAccent?: boolean;
+  animated: boolean;
+  className: string;
+}) {
+  const base = cn("pointer-events-none absolute -translate-y-1/2", className);
+  const motionProps = animated
+    ? { initial: { opacity: 0, scale: 0.85 }, animate: { opacity: 1, scale: 1 }, transition: { ...SPRING.soft, delay: 0.18 } }
+    : {};
+  if (art.style === "material") {
+    const ink = onAccent ? palette.onAccent : palette.accent;
+    const card = onAccent ? palette.onAccent : palette.background;
+
+    const content = (
+      <svg viewBox="0 0 200 200" className="size-full overflow-visible" aria-hidden>
+        <circle cx="104" cy="104" r="88" fill={ink} fillOpacity={0.12} />
+        <circle cx="160" cy="44" r="20" fill={ink} fillOpacity={0.22} />
+        <circle cx="36" cy="156" r="9" fill={ink} fillOpacity={0.35} />
+        <circle cx="44" cy="52" r="10" fill="none" stroke={ink} strokeOpacity={0.35} strokeWidth="4" />
+        <rect x="150" y="150" width="22" height="22" rx="6" fill={ink} fillOpacity={0.28} transform="rotate(18 161 161)" />
+        <rect x="50" y="50" width="104" height="104" rx="32" fill={card} style={{ filter: "drop-shadow(0 6px 14px rgb(0 0 0 / 0.16))" }} />
+        <svg
+          x="66"
+          y="66"
+          width="72"
+          height="72"
+          viewBox="0 0 24 24"
+          color={palette.accent}
+          // SVG estático gerado em build a partir dos Material Symbols (nunca texto da IA ou do usuário)
+          dangerouslySetInnerHTML={{ __html: SLIDE_ART_MATERIAL[art.key] ?? "" }}
+        />
+      </svg>
+    );
+    return animated ? (
+      <m.div className={base} {...motionProps}>
+        {content}
+      </m.div>
+    ) : (
+      <div className={base}>{content}</div>
+    );
+  }
+  const img = cn(base, "object-contain drop-shadow-[0_1.2cqw_1.6cqw_rgb(0_0_0/0.14)]");
+  if (!animated) {
+    // eslint-disable-next-line @next/next/no-img-element -- SVG estático pequeno, sem otimização de imagem
+    return <img src={slideArtUrl(art.style, art.key)} alt="" aria-hidden className={img} />;
+  }
+  return <m.img src={slideArtUrl(art.style, art.key)} alt="" aria-hidden className={img} {...motionProps} />;
+}
+
 /** Slide de conteúdo: título em cima com um traço de destaque, conteúdo embaixo. */
 function Frame({
   title,
   serif,
   animated,
   center = false,
+  art = null,
   children,
 }: {
   title?: string;
   serif: boolean;
   animated: boolean;
   center?: boolean;
+  /** ilustração posicionada à direita (o conteúdo fica mais estreito) */
+  art?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className={cn("absolute inset-0 flex flex-col gap-[3cqw] px-[6.5cqw] py-[5cqw]", center && "justify-center")}>
+      {art}
       {title ? (
         <Reveal animated={animated}>
           <Title serif={serif} className="max-w-[90%] text-[4.2cqw]">{title}</Title>
@@ -356,7 +435,7 @@ export function DesignedSlideView({
   className,
 }: {
   slide: DesignedSlide;
-  design: Pick<DeckDesign, "palette" | "serif" | "iconStyle">;
+  design: Pick<DeckDesign, "palette" | "serif" | "iconStyle" | "artStyle">;
   /** imagem da página: usada no layout "original" */
   originalUrl?: string;
   alt: string;
@@ -381,7 +460,7 @@ export function DesignedSlideView({
           <img src={originalUrl} alt="" className="absolute inset-0 size-full object-contain" />
         ) : null
       ) : (
-        <Body slide={slide} palette={palette} serif={serif} animated={animated} iconStyle={design.iconStyle} />
+        <Body slide={slide} palette={palette} serif={serif} animated={animated} iconStyle={design.iconStyle} artStyle={design.artStyle} />
       )}
     </div>
   );

@@ -65,7 +65,7 @@
   "sharing": {
     "title": "Com quem compartilhamos",
     "infrastructure": "<b>Infraestrutura:</b> Supabase (banco de dados e autenticação) e Vercel (hospedagem), que processam os dados apenas para operar o serviço. Quando configurado, o Resend entrega os avisos de convite por e-mail.",
-    "ai": "<b>Inteligência artificial:</b> quando o palestrante pede insights, enviamos ao provedor de IA configurado apenas resultados agregados e trechos de respostas abertas e comentários de feedback. Quando pede sugestões de perguntas, enviamos só o título, a descrição, a duração e as perguntas da sessão, sem nada da plateia. Quando pede a versão desenhada dos slides (“Criar versão bonita”), enviamos o texto de cada página e, se a visão estiver ligada, a imagem dela; o PDF não sai do computador do palestrante. Nomes, e-mails e telefones nunca são enviados."
+    "ai": "<b>Inteligência artificial:</b> quando o palestrante pede insights, enviamos ao provedor de IA configurado apenas resultados agregados e trechos de respostas abertas e comentários de feedback. Quando pede sugestões de perguntas, enviamos só o título, a descrição, a duração e as perguntas da sessão, sem nada da plateia. Quando pede a versão desenhada dos slides (“Criar versão bonita”), enviamos o texto de cada página e, se a visão estiver ligada, a imagem dela (a um ou dois provedores: um faz o rascunho e outro revisa); o PDF não sai do computador do palestrante. Nomes, e-mails e telefones nunca são enviados."
   },
   "retention": {
     "title": "Por quanto tempo guardamos",

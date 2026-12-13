@@ -10,6 +10,10 @@ const schema = z.object({
   AI_MODEL: z.string().optional(),
   /** Modelo com visão para "Criar versão bonita" (slides); vazio usa o padrão do provedor. */
   AI_VISION_MODEL: z.string().optional(),
+  /** Segunda IA, só para revisar a versão desenhada dos slides (ex.: Claude enquanto o Groq faz o resto). */
+  AI_REVIEW_PROVIDER: z.string().optional(),
+  AI_REVIEW_API_KEY: z.string().optional(),
+  AI_REVIEW_MODEL: z.string().optional(),
   // Opcional: avisa o palestrante por e-mail quando chega um convite (Resend). Sem elas, só a caixa do painel.
   RESEND_API_KEY: z.string().optional(),
   CONTACT_EMAIL_FROM: z.string().optional(),
@@ -30,6 +34,9 @@ export function serverEnv(): ServerEnv {
     AI_API_KEY: process.env.AI_API_KEY,
     AI_MODEL: process.env.AI_MODEL,
     AI_VISION_MODEL: process.env.AI_VISION_MODEL,
+    AI_REVIEW_PROVIDER: process.env.AI_REVIEW_PROVIDER,
+    AI_REVIEW_API_KEY: process.env.AI_REVIEW_API_KEY,
+    AI_REVIEW_MODEL: process.env.AI_REVIEW_MODEL,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_EMAIL_FROM: process.env.CONTACT_EMAIL_FROM,
   };

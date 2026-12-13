@@ -222,8 +222,11 @@
   `enabled` e um slide por página: a numeração não muda, então perguntas, notas, telão e sala ao vivo seguem iguais;
   trocar o PDF apaga, reordenar e duplicar levam junto. O navegador pede lotes de 3 páginas
   (`features/slides/design-actions.ts`, limite por speaker em `lib/domain/design-limit.ts`) e salva o deck no fim.
-  Padrão: só texto, no modelo de texto; `AI_VISION_MODEL` liga a visão (uma página por chamada; Groq
-  `qwen/qwen3.8-27b`); 429 espera o `retry-after`. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
+  Duas etapas (`runSlideDesign` em `lib/ai/slides.ts`, testada com IAs falsas em `tests/ai-slides.test.ts`):
+  rascunho no provedor principal (`AI_PROVIDER`, ex.: Groq; só texto, ou visão com `AI_VISION_MODEL`, uma página por
+  chamada) e revisão numa segunda IA (`AI_REVIEW_PROVIDER/AI_REVIEW_API_KEY/AI_REVIEW_MODEL`, ex.: Claude Haiku), que
+  confere fidelidade e melhora layout, textos, ícones e ilustrações. Principal falhou: a revisão faz o lote; revisão
+  falhou: fica o rascunho. 429 espera o `retry-after`. O resto da IA (insights, sugestões) usa só o principal. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
   `cqw`, Fraunces só no tema papel), `slide-face.tsx` (imagem ou desenho, usado no telão e na sala ao vivo),
   `slide-design-panel.tsx` (criar, revisar, tema, ícones, ligar no telão) e `slide-edit-dialog.tsx` (texto e ícones com prévia).
   **Ícones**: vocabulário de 100 chaves em `lib/domain/slide-icons.ts` (a IA só escolhe a chave; o que não existir some);
@@ -232,6 +235,12 @@
   `@iconify-json/lucide` e `@iconify-json/material-symbols`, devDependencies; mapa em `scripts/slide-icons.map.mjs`,
   mesma lista do domínio, conferida em teste). Ícone novo: chave no mapa e no domínio, nome nos três idiomas
   (`session.slides.design.icons.names`), `npm run icons:slides`.
+  **Ilustrações** (`art` em capa, seção, frase e tópicos): vocabulário de 72 chaves em `lib/domain/slide-art.ts`;
+  `design.artStyle` = `material` (padrão: Material Symbol do Google numa composição desenhada com as cores do tema,
+  dados em `components/slides/slide-art-material.generated.ts`) | `3d` | `flat` (Microsoft Fluent Emoji, MIT, SVG
+  estáticos em `public/slide-art/{3d,flat}/`, baixados só quando aparecem) | `none`. Gerados por `npm run art:slides`
+  (`scripts/build-slide-art.mjs`; mapas `scripts/slide-art.map.mjs` e `slide-art-material.map.mjs`). unDraw não
+  serve: a licença proíbe usar as ilustrações dentro de um app.
 
 ## Mapa do código
 - `src/lib/domain/` regras puras (status, interações, palavras, resultados, métricas). Sem I/O.

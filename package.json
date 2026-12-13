@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "db:types": "npx supabase gen types typescript --linked --schema public > src/lib/supabase/database.types.ts",
-    "icons:slides": "node scripts/build-slide-icons.mjs"
+    "icons:slides": "node scripts/build-slide-icons.mjs",
+    "art:slides": "node scripts/build-slide-art.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -35,6 +36,8 @@
     "zod": "^4.1.0"
   },
   "devDependencies": {
+    "@iconify-json/fluent-emoji": "^1.2.7",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
     "@iconify-json/lucide": "^1.2.166",
     "@iconify-json/material-symbols": "^1.2.103",
     "@tailwindcss/postcss": "^4.1.0",

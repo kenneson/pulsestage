@@ -6,7 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getOwnedSession } from "@/lib/data/sessions";
 import { slidePaths, SLIDES_BUCKET } from "@/lib/data/slides";
-import { designSlides, getAIProvider, getVisionProvider } from "@/lib/ai";
+import { designSlides, getAIProvider, getReviewProvider, getVisionProvider } from "@/lib/ai";
 import type { AIImage } from "@/lib/ai/types";
 import { DESIGN_BATCH_SIZE, pageTextsSchema, slideDesignSchema, type DesignedSlide } from "@/lib/domain/slide-design";
 import { allowDesignPages } from "@/lib/domain/design-limit";
@@ -56,8 +56,10 @@ export async function designSlidesBatchAction(
   const parsed = batchSchema.safeParse(raw);
   if (!parsed.success) return fail(t("errors.invalidPages"));
 
+  // Rascunho no provedor principal; revisão (ou o lote inteiro, se o principal falhar) na segunda IA.
   const text = getAIProvider();
-  if (!text) return fail(t("errors.aiUnavailable"));
+  const review = getReviewProvider();
+  if (!text && !review) return fail(t("errors.aiUnavailable"));
 
   const supabase = await createClient();
   const session = await getOwnedSession(supabase, sessionId);
@@ -97,11 +99,11 @@ export async function designSlidesBatchAction(
       // Com visão, uma página por chamada: cada imagem pesa no limite de tokens por minuto do provedor.
       const slides: DesignedSlide[] = [];
       for (const [i, page] of pageInputs.entries()) {
-        slides.push(...(await designSlides({ pages: [page], images: [images[i]!], locale }, { vision, text })));
+        slides.push(...(await designSlides({ pages: [page], images: [images[i]!], locale }, { vision, text, review })));
       }
       return ok({ slides });
     }
-    const slides = await designSlides({ pages: pageInputs, images: [], locale }, { vision: null, text });
+    const slides = await designSlides({ pages: pageInputs, images: [], locale }, { vision: null, text, review });
     return ok({ slides });
   } catch (error) {
     console.error("[design-slides]", error instanceof Error ? error.message : error);

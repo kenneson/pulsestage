@@ -199,3 +199,30 @@ test("vocabulário de ícones: o arquivo gerado tem os mesmos ícones, nos dois 
     assert.ok(!/<script|on[a-z]+=/i.test(svg.lucide + svg.material), icon);
   }
 });
+
+test("ilustrações: só chaves do vocabulário, nos layouts que aceitam", () => {
+  assert.deepEqual(normalizeDesignedSlide({ layout: "cover", title: "Abertura", art: "rocket" }), { layout: "cover", title: "Abertura", art: "rocket" });
+  assert.deepEqual(normalizeDesignedSlide({ layout: "cover", title: "Abertura", art: "dragon" }), { layout: "cover", title: "Abertura" });
+  // "stats" não tem ilustração: o campo é ignorado.
+  assert.deepEqual(normalizeDesignedSlide({ layout: "stats", items: [{ value: "1", label: "um" }], art: "rocket" }), {
+    layout: "stats",
+    items: [{ value: "1", label: "um" }],
+  });
+  const deck = { slides_batch: BATCH, slide_count: 1 };
+  const old = { version: 1, batch: BATCH, theme: "placa", enabled: true, slides: [{ layout: "section", title: "Parte 1" }] };
+  assert.equal(currentDesign(old, deck)?.artStyle, "material");
+});
+
+test("ilustrações: um SVG por chave nos dois estilos, sem script", async () => {
+  const { readFileSync, readdirSync } = await import("node:fs");
+  const { SLIDE_ART } = await import("../src/lib/domain/slide-art.ts");
+  for (const style of ["3d", "flat"]) {
+    const dir = new URL(`../public/slide-art/${style}/`, import.meta.url);
+    const files = readdirSync(dir).filter((f) => f.endsWith(".svg")).map((f) => f.slice(0, -4)).sort();
+    assert.deepEqual(files, [...SLIDE_ART].sort(), style);
+    for (const art of SLIDE_ART) {
+      const svg = readFileSync(new URL(`${art}.svg`, dir), "utf8");
+      assert.ok(svg.startsWith("<svg") && !/<script|on[a-z]+=|href="http/i.test(svg), `${style}/${art}`);
+    }
+  }
+});

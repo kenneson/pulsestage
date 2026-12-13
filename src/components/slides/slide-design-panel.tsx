@@ -24,6 +24,8 @@ import { EditIcon, ImageIcon, MoreIcon, RefreshIcon, SparklesIcon, TrashIcon } f
 import { DesignedSlideView } from "./designed-slide";
 import { SlideIcon } from "./slide-icon";
 import { SLIDE_ICON_STYLES, type SlideIconStyle } from "@/lib/domain/slide-icons";
+import { SLIDE_ART_STYLES, type SlideArtStyle } from "@/lib/domain/slide-art";
+import { ArtThumb } from "./art-thumb";
 import { SlideEditDialog } from "./slide-edit-dialog";
 
 /**
@@ -55,6 +57,7 @@ export function SlideDesignPanel({
   const [design, setDesign] = useState<SlideDesign | null>(initial);
   const [theme, setTheme] = useState<SlideTheme>(initial?.theme ?? "placa");
   const [iconStyle, setIconStyle] = useState<SlideIconStyle>(initial?.iconStyle ?? "lucide");
+  const [artStyle, setArtStyle] = useState<SlideArtStyle>(initial?.artStyle ?? "material");
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [busySlide, setBusySlide] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
@@ -63,7 +66,7 @@ export function SlideDesignPanel({
   const count = slideUrls.length;
   const busy = progress !== null || busySlide !== null || pending;
   const palette = slidePalette(theme, brandColor);
-  const look = { palette, serif: theme === "papel", iconStyle };
+  const look = { palette, serif: theme === "papel", iconStyle, artStyle };
 
   function persist(next: SlideDesign, success?: string) {
     const previous = design;
@@ -75,6 +78,7 @@ export function SlideDesignPanel({
         if (previous) {
           setTheme(previous.theme);
           setIconStyle(previous.iconStyle);
+          setArtStyle(previous.artStyle);
         }
         toast.error(result.error);
         return;
@@ -114,7 +118,7 @@ export function SlideDesignPanel({
       toast(t("stopped"));
       return;
     }
-    persist({ version: 1, batch, theme, iconStyle, enabled: true, slides }, t("created"));
+    persist({ version: 1, batch, theme, iconStyle, artStyle, enabled: true, slides }, t("created"));
   }
 
   async function regenerate(index: number) {
@@ -138,6 +142,11 @@ export function SlideDesignPanel({
   function chooseTheme(next: SlideTheme) {
     setTheme(next);
     if (design && design.theme !== next) persist({ ...design, theme: next });
+  }
+
+  function chooseArtStyle(next: SlideArtStyle) {
+    setArtStyle(next);
+    if (design && design.artStyle !== next) persist({ ...design, artStyle: next });
   }
 
   function chooseIconStyle(next: SlideIconStyle) {
@@ -204,6 +213,41 @@ export function SlideDesignPanel({
     </fieldset>
   );
 
+  // Estilo das ilustrações: a amostra mostra a mesma ilustração em cada estilo.
+  const artPicker = (
+    <fieldset className="flex flex-col gap-2">
+      <legend className="mb-2 text-sm font-medium">{t("artStyle")}</legend>
+      <div className="grid max-w-xl grid-cols-3 gap-2 max-sm:gap-1.5">
+        {SLIDE_ART_STYLES.map((id) => (
+          <label
+            key={id}
+            className={cn(
+              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
+              artStyle === id ? "border-primary font-semibold" : "hover:border-foreground/30",
+              busy && "cursor-not-allowed opacity-60",
+            )}
+          >
+            <input
+              type="radio"
+              name="slide-art-style"
+              value={id}
+              checked={artStyle === id}
+              disabled={busy}
+              onChange={() => chooseArtStyle(id)}
+              className="sr-only"
+            />
+            {id === "none" ? (
+              <span aria-hidden className="grid size-6 place-items-center text-muted-foreground">—</span>
+            ) : (
+              <ArtThumb art="rocket" variant={id} className="size-6" />
+            )}
+            {t(`artStyles.${id}`)}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+
   // Estilo dos ícones: a amostra mostra o mesmo ícone em cada estilo.
   const iconPicker = (
     <fieldset className="flex flex-col gap-2">
@@ -266,6 +310,7 @@ export function SlideDesignPanel({
         </div>
         {themePicker}
         {iconPicker}
+        {artPicker}
         {progressBar ?? (
           <div className="flex flex-col gap-2">
             <Button onClick={generateAll} disabled={busy} className="w-fit max-md:w-full">
@@ -328,6 +373,7 @@ export function SlideDesignPanel({
 
       {themePicker}
       {iconPicker}
+      {artPicker}
       {progressBar}
 
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">

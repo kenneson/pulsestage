@@ -35,7 +35,7 @@ import { NextStepLink, SessionStepper, StepFooter, StepFooterSpacer } from "@/co
 import { SurveyStep, type SurveyStepTemplate } from "@/components/sessions/survey-step";
 import { RehearsalButton, SessionMoreMenu, StartSessionButton } from "@/components/sessions/session-controls";
 import { loadLibrary } from "@/lib/data/library";
-import { isAIConfigured } from "@/lib/ai";
+import { isAIConfigured, isSlideDesignConfigured } from "@/lib/ai";
 import { joinUrl } from "@/lib/env";
 import { InteractionsEditor, type EditorItem } from "@/components/builder/interactions-editor";
 import { draftFromRow } from "@/components/builder/draft";
@@ -222,7 +222,7 @@ export default async function SessionBuilderPage({
       </>
     );
   } else if (step === "slides") {
-    const aiReady = isAIConfigured();
+    const aiReady = isSlideDesignConfigured();
     const [slideUrls, brand] = await Promise.all([getSlideUrls(supabase, session), getSessionBrand(id)]);
     const deckInteractions: SlideDeckInteraction[] = items.flatMap((row) => {
       const pub = toPublicInteraction(row, row.options);

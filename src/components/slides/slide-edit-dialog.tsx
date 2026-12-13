@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/misc";
 import { PlusIcon, TrashIcon, XIcon } from "@/components/icons";
 import { DesignedSlideView } from "./designed-slide";
 import { IconPicker } from "./icon-picker";
+import { ArtPicker } from "./art-picker";
 
 /** Linhas de um textarea → itens (sem linhas vazias). */
 function lines(value: string): string[] {
@@ -34,7 +35,7 @@ export function SlideEditDialog({
 }: {
   number: number;
   slide: DesignedSlide;
-  look: Pick<DeckDesign, "palette" | "serif" | "iconStyle">;
+  look: Pick<DeckDesign, "palette" | "serif" | "iconStyle" | "artStyle">;
   onClose: () => void;
   onSave: (slide: DesignedSlide) => void;
 }) {
@@ -47,6 +48,12 @@ export function SlideEditDialog({
   const [invalid, setInvalid] = useState(false);
   // Na edição, os ícones aparecem mesmo com o deck em "Sem ícones" (no estilo traço).
   const variant = look.iconStyle === "material" ? "material" : "lucide";
+  const artVariant = look.artStyle === "none" ? "material" : look.artStyle;
+  // Capa, seção, frase e tópicos aceitam uma ilustração ao lado do texto.
+  const artField =
+    draft.layout === "cover" || draft.layout === "section" || draft.layout === "statement" || draft.layout === "bullets" ? (
+      <ArtPicker value={draft.art} variant={artVariant} onChange={(art) => set({ art })} />
+    ) : null;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -247,11 +254,19 @@ export function SlideEditDialog({
           </Button>
         </div>
         <div className="grid min-h-0 gap-6 overflow-y-auto p-6 md:grid-cols-[1fr_1.2fr] max-md:p-4">
-          <div className="flex flex-col gap-4">{fields}</div>
+          <div className="flex flex-col gap-4">
+            {fields}
+            {artField}
+          </div>
           <div className="flex flex-col gap-2 md:sticky md:top-0 md:self-start max-md:order-first">
             <span className="text-sm font-medium">{t("edit.preview")}</span>
             <div className="overflow-hidden rounded-lg border">
-              <DesignedSlideView slide={parsed.success ? parsed.data : candidate} design={look} alt={t("edit.preview")} />
+              {/* Na edição, a ilustração aparece mesmo com o deck em "Sem ilustrações". */}
+              <DesignedSlideView
+                slide={parsed.success ? parsed.data : candidate}
+                design={{ ...look, artStyle: artVariant }}
+                alt={t("edit.preview")}
+              />
             </div>
           </div>
         </div>

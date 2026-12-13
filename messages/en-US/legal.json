@@ -65,7 +65,7 @@
   "sharing": {
     "title": "Who we share data with",
     "infrastructure": "<b>Infrastructure:</b> Supabase (database and authentication) and Vercel (hosting), which process data only to operate the service. When set up, Resend delivers speaking request notifications by email.",
-    "ai": "<b>Artificial intelligence:</b> when the speaker asks for insights, we send the configured AI provider only aggregated results and excerpts of open-ended answers and survey comments. When they ask for question suggestions, we send only the session's title, description, duration, and questions, with nothing from the audience. When they ask for the designed version of the slides (“Make it beautiful”), we send each page's text and, if vision is on, its image; the PDF never leaves the speaker's computer. Names, emails, and phone numbers are never sent."
+    "ai": "<b>Artificial intelligence:</b> when the speaker asks for insights, we send the configured AI provider only aggregated results and excerpts of open-ended answers and survey comments. When they ask for question suggestions, we send only the session's title, description, duration, and questions, with nothing from the audience. When they ask for the designed version of the slides (“Make it beautiful”), we send each page's text and, if vision is on, its image (to one or two providers: one drafts and the other reviews); the PDF never leaves the speaker's computer. Names, emails, and phone numbers are never sent."
   },
   "retention": {
     "title": "How long we keep data",
