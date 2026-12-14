@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // Textos nos três idiomas em messages/<idioma>/legal.json.
 
 // Data da última mudança do texto (formatada no idioma de quem lê).
-const UPDATED_AT = new Date("2026-10-27T12:00:00Z");
+const UPDATED_AT = new Date("2026-12-14T12:00:00Z");
 
 const b = (chunks: React.ReactNode) => <strong className="text-foreground">{chunks}</strong>;
 const code = (chunks: React.ReactNode) => <code>{chunks}</code>;
@@ -94,6 +94,10 @@ export default async function PrivacyPage() {
           <p id="ip" className="scroll-mt-6">
             {t("abuse.text")}
           </p>
+        </Section>
+
+        <Section title={t("mentorship.title")}>
+          <p>{t("mentorship.text")}</p>
         </Section>
 
         <Section title={t("rehearsal.title")}>

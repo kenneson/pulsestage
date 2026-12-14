@@ -10,6 +10,7 @@ import { liveStateSchema } from "@/lib/realtime/schemas";
 import { isUuid } from "@/lib/action-result";
 import { ParticipateView } from "@/components/participant/participate-view";
 import { getParticipantTeam } from "@/lib/data/participant-teams";
+import { participantMentor } from "@/lib/data/mentee-join";
 import { getJourneyForParticipant } from "@/lib/data/participant-journey";
 
 // Uma leitura por requisição, compartilhada entre os metadados e a página.
@@ -34,11 +35,12 @@ export default async function ParticipatePage({ params }: { params: Promise<{ id
     redirect(session.status === "completed" ? `/feedback/${id}` : `/join/${session.joinCode}`);
   }
 
-  const [live, current, me, team] = await Promise.all([
+  const [live, current, me, team, mentor] = await Promise.all([
     getLiveState(admin, id),
     getCurrentForParticipant(admin, id, participantId),
     getParticipantBadge(admin, participantId),
     getParticipantTeam(admin, participantId),
+    participantMentor(admin, participantId),
   ]);
   const initialLive = liveStateSchema.safeParse(live);
   // Ritmo próprio: o roteiro vem junto com a página (sem tela de carregamento).
@@ -52,7 +54,7 @@ export default async function ParticipatePage({ params }: { params: Promise<{ id
         initialLive={initialLive.success ? initialLive.data : null}
         initialCurrent={current}
         initialJourney={journey}
-        me={{ ...me, team }}
+        me={{ ...me, team, mentor }}
       />
     </SessionIntl>
   );

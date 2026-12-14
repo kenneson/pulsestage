@@ -27,6 +27,8 @@ import {
   SettingsIcon,
   SidebarIcon,
   TrendingUpIcon,
+  UsersIcon,
+  SproutIcon,
 } from "@/components/icons";
 
 // `label`: chave de dashboard.nav. `group`: seção da barra lateral (dashboard.nav.groups; "main" sem título,
@@ -37,7 +39,9 @@ export const NAV_LINKS = [
   { href: "/dashboard/pesquisas", label: "surveys", exact: false, icon: ClipboardIcon, group: "main" },
   { href: "/dashboard/biblioteca", label: "library", exact: false, icon: LibraryIcon, group: "main" },
   { href: "/dashboard/analytics", label: "evolution", exact: true, icon: TrendingUpIcon, group: "results" },
+  { href: "/dashboard/mentorados", label: "mentees", exact: false, icon: UsersIcon, group: "results" },
   { href: "/dashboard/sorteios", label: "raffles", exact: true, icon: GiftIcon, group: "results" },
+  { href: "/dashboard/minha-evolucao", label: "myProgress", exact: true, icon: SproutIcon, group: "profile" },
   { href: "/dashboard/perfil-publico", label: "publicProfile", exact: true, icon: IdCardIcon, group: "profile" },
   { href: "/dashboard/convites", label: "invites", exact: true, icon: InboxIcon, group: "profile" },
   { href: "/dashboard/integracoes", label: "integrations", exact: true, icon: PlugIcon, group: "support" },
@@ -45,6 +49,12 @@ export const NAV_LINKS = [
 ] as const;
 
 export type NavLink = (typeof NAV_LINKS)[number];
+
+/** "Minha evolução" só aparece para quem é mentorado de alguém. */
+export const MY_PROGRESS_HREF = "/dashboard/minha-evolucao";
+export function navLinksFor(isMentee: boolean): readonly NavLink[] {
+  return isMentee ? NAV_LINKS : NAV_LINKS.filter((link) => link.href !== MY_PROGRESS_HREF);
+}
 
 const BODY_GROUPS = ["main", "results", "profile"] as const;
 
@@ -68,12 +78,14 @@ export function DashboardSidebar({
   email,
   avatarUrl,
   unreadInvites = 0,
+  isMentee = false,
   defaultCollapsed = false,
 }: {
   name: string | null;
   email: string;
   avatarUrl: string | null;
   unreadInvites?: number;
+  isMentee?: boolean;
   defaultCollapsed?: boolean;
 }) {
   const t = useTranslations("dashboard.nav");
@@ -99,6 +111,7 @@ export function DashboardSidebar({
     return () => window.removeEventListener("keydown", onKey);
   }, [toggle]);
 
+  const links = navLinksFor(isMentee);
   const toggleLabel = collapsed ? t("expandSidebar") : t("collapseSidebar");
 
   const renderLink = (link: { href: string; label: NavLink["label"] | "settings"; exact: boolean; icon: NavLink["icon"] }) => {
@@ -174,13 +187,13 @@ export function DashboardSidebar({
                   {t(`groups.${group}`)}
                 </span>
               )}
-              {NAV_LINKS.filter((link) => link.group === group).map(renderLink)}
+              {links.filter((link) => link.group === group).map(renderLink)}
             </div>
           ))}
         </nav>
 
         <div className="mt-auto flex flex-col gap-0.5 border-t pt-4">
-          {NAV_LINKS.filter((link) => link.group === "support").map(renderLink)}
+          {links.filter((link) => link.group === "support").map(renderLink)}
           {renderLink({ href: "/dashboard/conta", label: "settings", exact: false, icon: SettingsIcon })}
           <div className={cn("flex items-center gap-2 pt-2", collapsed ? "flex-col" : "px-1")}>
             <Link

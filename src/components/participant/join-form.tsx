@@ -15,7 +15,19 @@ import { TeamSwatch } from "./team-badge";
 const initial: JoinFormState = {};
 
 /** `teams`: equipes da sessão (vazio quando a sessão não usa equipes). */
-export function JoinForm({ code, teams = [] }: { code: string; teams?: PublicTeam[] }) {
+export function JoinForm({
+  code,
+  teams = [],
+  mentee = null,
+  menteeLoginHref = null,
+}: {
+  code: string;
+  teams?: PublicTeam[];
+  /** mentorado logado com vínculo ativo com o dono da sessão */
+  mentee?: { name: string; speakerName: string | null } | null;
+  /** sem login, quando o dono da sessão tem mentorados: link para entrar na conta */
+  menteeLoginHref?: string | null;
+}) {
   const [state, action, pending] = useActionState(joinSessionAction.bind(null, code), initial);
   const t = useTranslations("participant.joinForm");
   const tDomain = useTranslations("domain");
@@ -29,9 +41,25 @@ export function JoinForm({ code, teams = [] }: { code: string; teams?: PublicTea
 
   return (
     <form action={action} className="flex flex-col gap-4">
+      {mentee ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-primary/40 bg-primary/5 px-3 py-2.5 text-sm">
+          <p>{t("menteeNotice", { name: mentee.name, speaker: mentee.speakerName ?? t("menteeSpeakerFallback") })}</p>
+          <label className="flex items-center gap-2 text-xs text-muted-foreground max-md:min-h-11 max-md:gap-3">
+            <input type="checkbox" name="as_mentee" value="off" className="size-4 max-md:size-5 max-md:shrink-0" />
+            <span>{t("joinAsGuest")}</span>
+          </label>
+        </div>
+      ) : null}
       <Field>
         <Label htmlFor="name">{t("nameLabel")}</Label>
-        <Input id="name" name="name" maxLength={60} autoComplete="given-name" placeholder={t("namePlaceholder")} />
+        <Input
+          id="name"
+          name="name"
+          maxLength={60}
+          autoComplete="given-name"
+          placeholder={t("namePlaceholder")}
+          defaultValue={mentee ? mentee.name.slice(0, 60) : undefined}
+        />
         <p className="text-xs text-muted-foreground">{t("nameHint")}</p>
       </Field>
 
@@ -96,6 +124,11 @@ export function JoinForm({ code, teams = [] }: { code: string; teams?: PublicTea
         {pending ? t("submitting") : t("submit")}
       </Button>
       <p className="text-center text-xs text-muted-foreground">{t.rich("terms", { link: privacyLink })}</p>
+      {menteeLoginHref ? (
+        <Link href={menteeLoginHref} className="text-center text-xs font-medium text-primary hover:underline max-md:py-2">
+          {t("menteeLogin")}
+        </Link>
+      ) : null}
     </form>
   );
 }

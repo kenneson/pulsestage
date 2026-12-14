@@ -25,6 +25,7 @@ const SECTIONS = [
   { id: "encerrar", key: "survey", numbered: true },
   { id: "sorteio", key: "raffle", numbered: true },
   { id: "analytics", key: "analytics", numbered: true },
+  { id: "mentorados", key: "mentees", numbered: true },
   { id: "perfil-publico", key: "publicProfile", numbered: true },
   { id: "assistentes", key: "assistants", numbered: true },
   { id: "dicas", key: "tips", numbered: false },
@@ -214,6 +215,14 @@ export default async function GuidePage() {
               ))}
             </ul>
             <p>{t.rich("analytics.evolution", tags)}</p>
+          </Section>
+
+          <Section id="mentorados" title={titles.mentees}>
+            <p>{t.rich("mentees.intro", tags)}</p>
+            <p>{t.rich("mentees.invite", tags)}</p>
+            <p>{t.rich("mentees.join", tags)}</p>
+            <p>{t.rich("mentees.progress", tags)}</p>
+            <p>{t.rich("mentees.topics", tags)}</p>
           </Section>
 
           <Section id="perfil-publico" title={titles.publicProfile}>

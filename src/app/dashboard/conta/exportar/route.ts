@@ -14,11 +14,14 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: t("errors.unauthenticated") }, { status: 401 });
 
-  const [profile, sessions, templates, contacts] = await Promise.all([
+  const [profile, sessions, templates, contacts, mentorships, menteeResponses] = await Promise.all([
     supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     supabase.from("sessions").select("*").order("created_at"),
     supabase.from("survey_templates").select("*, survey_template_questions(*)").eq("owner_id", user.id),
     fetchAllRows((f, t) => supabase.from("contact_requests").select("*").order("created_at").range(f, t)),
+    // Mentorias: as que a pessoa dá (palestrante) e as que recebe (mentorado), e as próprias respostas como mentorado.
+    supabase.from("mentorships").select("*").order("created_at"),
+    supabase.rpc("my_mentee_responses"),
   ]);
   const ids = (sessions.data ?? []).map((s) => s.id);
   const all = <T,>(page: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) =>
@@ -58,6 +61,8 @@ export async function GET() {
     contact_requests: contacts,
     audience_questions: questions,
     reactions,
+    mentorships: mentorships.data ?? [],
+    my_mentee_responses: menteeResponses.data ?? [],
   };
 
   const date = new Date().toISOString().slice(0, 10);

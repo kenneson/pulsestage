@@ -74,5 +74,9 @@
   "rights": {
     "title": "Seus direitos",
     "text": "Pela LGPD, você pode pedir acesso, correção ou exclusão dos seus dados e revogar a autorização de contato. Para dados de uma sessão, fale com o palestrante ou organizador dela, que pode excluir a sessão inteira a qualquer momento."
+  },
+  "mentorship": {
+    "title": "Mentorados",
+    "text": "Quem participa avulso continua sem conta. Um palestrante pode convidar algumas pessoas para a mentoria: o convite chega por um link, e só vale depois que a pessoa, logada na própria conta e com 18 anos ou mais, aceita um texto que lista tudo o que será compartilhado (guardamos a data e a versão desse texto). A partir daí, quando ela entra pelo código numa sessão desse palestrante com a conta logada, a participação fica ligada à conta, e o palestrante vê com o nome dela a presença, as respostas (inclusive as abertas), os acertos no quiz, a posição no ranking e as respostas à pesquisa pós-evento. Só nas sessões desse palestrante: nas de outras pessoas nada muda. A pessoa pode entrar como avulsa numa sessão e pode parar de compartilhar a qualquer momento em “Minha evolução”; o palestrante também pode encerrar. Ao encerrar, as participações deixam de estar ligadas à conta e o palestrante não vê mais nada pelo nome, inclusive o que foi respondido antes. Excluir a conta encerra todas as mentorias."
   }
 }

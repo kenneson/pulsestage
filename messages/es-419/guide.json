@@ -161,5 +161,13 @@
       "survey": "Pide que respondan la encuesta todavía en la sala. La tasa de respuesta cae mucho después de que el público se va.",
       "menu": "En la computadora, el botón junto al logo (o <kbd>Ctrl</kbd>+<kbd>B</kbd>) <b>contrae el menú lateral</b> a íconos y deja más espacio en la pantalla; la elección se recuerda."
     }
+  },
+  "mentees": {
+    "title": "Mentoreados",
+    "intro": "Para acompañar por nombre a quienes asisten seguido a tus charlas y clases. Quien participa como invitado sigue entrando solo con el código, sin cuenta.",
+    "invite": "En <b>“Mentoreados”</b> (en el menú, en Resultados), escribe el nombre y, si quieres, el correo y el grupo, y haz clic en <b>“Registrar y generar invitación”</b>. Copia el enlace y envíaselo a la persona. En <b>⋯</b> están <b>“Generar enlace nuevo”</b>, <b>“Finalizar mentoría”</b> y <b>“Eliminar”</b>.",
+    "join": "La persona abre el enlace, inicia sesión o crea su cuenta, marca <b>“Tengo 18 años o más”</b> y hace clic en <b>“Aceptar mentoría”</b>. En tus sesiones, entra con el código y la cuenta abierta en el celular: aparece el aviso de que ves sus respuestas con su nombre, y puede marcar <b>“Entrar como invitado esta vez”</b>.",
+    "progress": "Toca el nombre del mentoreado para ver sesiones, respuestas (incluidas las abiertas), aciertos en el quiz, encuesta posterior al evento y el promedio del grupo. El mentoreado ve sus datos en <b>“Mi evolución”</b> y puede <b>“Dejar de compartir”</b> cuando quiera: dejas de ver todo por nombre al instante.",
+    "topics": "Para la <b>“Evolución por tema”</b>, completa el campo <b>“Tema”</b> en las preguntas de quiz, con el mismo nombre en distintas sesiones (ej.: Prompts)."
   }
 }

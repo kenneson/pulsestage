@@ -51,6 +51,7 @@ import { allowReaction, reactionKindSchema } from "@/lib/domain/reactions";
 import { fail, formValues, isUuid, ok, type ActionResult } from "@/lib/action-result";
 import { getMessageTranslator } from "@/i18n/server";
 import { assignTeam } from "@/lib/data/participant-teams";
+import { loggedInUserId, menteeJoinInfo } from "@/lib/data/mentee-join";
 
 // Mensagens para a plateia: sempre no idioma da sessão (o mesmo dos botões no celular). Sem sessão válida,
 // no idioma da requisição.
@@ -130,7 +131,22 @@ export async function joinSessionAction(code: string, _prev: JoinFormState, form
     .eq("session_id", session.id);
   if ((count ?? 0) >= MAX_PARTICIPANTS_PER_SESSION) return { error: t("sessionFull") };
 
-  const name = parsed.data.name || null;
+  // Mentorado logado (vínculo ativo com o dono da sessão): a participação fica ligada à conta, salvo se a pessoa
+  // escolheu "entrar como avulso desta vez". Já entrou em outro aparelho: continua a mesma participação.
+  const userId = formData.get("as_mentee") === "off" ? null : await loggedInUserId();
+  const mentee = userId ? await menteeJoinInfo(admin, session.id, userId) : null;
+  const existingMentee = async () => {
+    if (!mentee || !userId) return null;
+    const { data } = await admin.from("participants").select("id").eq("session_id", session.id).eq("user_id", userId).maybeSingle();
+    return data?.id ?? null;
+  };
+  const previous = await existingMentee();
+  if (previous) {
+    await setParticipantCookie(session.id, previous);
+    redirect(`/session/${session.id}/participate`);
+  }
+
+  const name = parsed.data.name || (mentee ? mentee.name.slice(0, 60) : null);
   const teamId = await assignTeam(admin, session.id, parsed.data.team ?? null).catch(() => null);
   const created = await admin
     .from("participants")
@@ -140,10 +156,17 @@ export async function joinSessionAction(code: string, _prev: JoinFormState, form
       anonymous: name === null,
       avatar: parsed.data.avatar ?? null,
       team_id: teamId,
+      ...(mentee && userId ? { user_id: userId } : {}),
     })
     .select("id")
     .single();
-  if (created.error) return { error: t("joinFailed") };
+  if (created.error) {
+    // Duas abas entrando ao mesmo tempo com a mesma conta: fica a participação que chegou primeiro.
+    const raced = isUniqueViolation(created.error) ? await existingMentee() : null;
+    if (!raced) return { error: t("joinFailed") };
+    await setParticipantCookie(session.id, raced);
+    redirect(`/session/${session.id}/participate`);
+  }
 
   if (parsed.data.email || parsed.data.phone) {
     // LGPD: contato separado das respostas, com consentimento registrado.

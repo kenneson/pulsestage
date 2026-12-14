@@ -152,6 +152,8 @@ rode `npm run db:types` com o projeto linkado; não edite o arquivo à mão.
 | UX mais enxuta: menu lateral em grupos e recolhível (Ctrl+B), ações secundárias no "⋯", um só "Salvar", tipos de pergunta numa janela, nomes unificados ("pergunta", "Resultados") | ✅ |
 | Identidade "Placa de sinalização" (verde de placa, Overpass; escuro preto neutro com esmeralda) e landing curta em sete partes | ✅ |
 | Versão desenhada dos slides pela IA ("Criar versão bonita": 8 layouts, 4 temas, ícones Lucide e Material, ilustrações Material/3D/plano, rascunho no Groq e revisão no Claude, revisão e edição, telão e sala ao vivo) | ✅ |
+| Versão bonita gerada em segundo plano no servidor (dá para trocar de etapa e voltar; retoma e "Parar" mantém o que ficou pronto) | ✅ |
+| Mentorados: convite por link, conta e aceite (18+, texto versionado), participação ligada à conta, evolução por pessoa, turma e tema, "Minha evolução" e "Parar de compartilhar" | ✅ |
 | Testes unitários (domínio, cookie do participante, MCP, traduções nos três idiomas) | ✅ |
 | Testes de integração e E2E | ⏳ |
 | Deploy na Vercel | ✅ |

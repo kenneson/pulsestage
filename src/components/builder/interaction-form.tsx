@@ -30,6 +30,7 @@ import {
   GuessNumberSettings,
   MatrixSettings,
   NotesField,
+  TopicField,
   PinImageSettings,
   PollSettings,
   QuizTextSettings,
@@ -423,6 +424,7 @@ export function InteractionForm({
       {isContent ? <ContentSettings ctx={ctx} /> : null}
 
       <div className="flex flex-col gap-2">
+        {isContent ? null : <TopicField ctx={ctx} />}
         <CommonSettings ctx={ctx} />
         <NotesField ctx={ctx} />
       </div>

@@ -161,5 +161,13 @@
       "survey": "Peça para responderem a pesquisa ainda na sala. A taxa de resposta cai muito depois que o público sai.",
       "menu": "No computador, o botão ao lado do logo (ou <kbd>Ctrl</kbd>+<kbd>B</kbd>) <b>recolhe o menu lateral</b> para os ícones e dá mais espaço à tela; a escolha fica lembrada."
     }
+  },
+  "mentees": {
+    "title": "Mentorados",
+    "intro": "Para acompanhar pelo nome quem assiste às suas palestras e aulas com frequência. Quem participa avulso continua entrando só com o código, sem conta.",
+    "invite": "Em <b>“Mentorados”</b> (no menu, em Resultados), preencha o nome e, se quiser, o e-mail e a turma, e clique em <b>“Cadastrar e gerar convite”</b>. Copie o link e envie para a pessoa. No <b>⋯</b> ficam <b>“Gerar novo link”</b>, <b>“Encerrar mentoria”</b> e <b>“Excluir”</b>.",
+    "join": "A pessoa abre o link, entra ou cria a conta, marca <b>“Tenho 18 anos ou mais”</b> e clica em <b>“Aceitar mentoria”</b>. Nas suas sessões, ela entra pelo código com a conta logada no celular: aparece o aviso de que você vê as respostas com o nome dela, e ela pode marcar <b>“Entrar como avulso desta vez”</b>.",
+    "progress": "Toque no nome do mentorado para ver sessões, respostas (inclusive as abertas), acertos no quiz, pesquisa pós-evento e a média da turma. O mentorado vê os próprios dados em <b>“Minha evolução”</b> e pode <b>“Parar de compartilhar”</b> quando quiser: você deixa de ver tudo pelo nome na hora.",
+    "topics": "Para a <b>“Evolução por tema”</b>, preencha o campo <b>“Tema”</b> nas perguntas de quiz, com o mesmo nome em sessões diferentes (ex.: Prompts)."
   }
 }

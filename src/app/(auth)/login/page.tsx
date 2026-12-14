@@ -19,5 +19,8 @@ export default async function LoginPage({
   const { next, error } = await searchParams;
   const [t, href] = await Promise.all([getTranslations("auth.login.notices"), getPublicHref()]);
   const notice = error && Object.hasOwn(NOTICES, error) ? t(NOTICES[error as keyof typeof NOTICES]) : undefined;
-  return <LoginForm next={next ? safeNextPath(next) : undefined} notice={notice} signupHref={href("/signup")} />;
+  const safeNext = next ? safeNextPath(next) : undefined;
+  // O cadastro leva junto o destino (ex.: o convite de mentoria).
+  const signupHref = safeNext ? `${href("/signup")}?next=${encodeURIComponent(safeNext)}` : href("/signup");
+  return <LoginForm next={safeNext} notice={notice} signupHref={signupHref} />;
 }

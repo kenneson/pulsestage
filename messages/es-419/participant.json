@@ -31,7 +31,11 @@
     "submitting": "Entrando…",
     "terms": "Al participar, aceptas la <link>política de privacidad</link>.",
     "teamLegend": "Elige tu equipo",
-    "teamHint": "Si no eliges, entras en el equipo con menos personas."
+    "teamHint": "Si no eliges, entras en el equipo con menos personas.",
+    "menteeNotice": "Vas a participar como {name}, en la mentoría con {speaker}. {speaker} ve tus respuestas con tu nombre.",
+    "menteeSpeakerFallback": "quien presenta",
+    "joinAsGuest": "Entrar como invitado esta vez (sin vincular a mi cuenta)",
+    "menteeLogin": "Soy mentoreado: entrar a mi cuenta"
   },
   "participate": {
     "metaTitle": "Participar"
@@ -52,7 +56,9 @@
     "askSpeaker": "Preguntar al presentador",
     "team": "Tu equipo: {name}",
     "liveResults": "Resultados en vivo",
-    "answeredShort": "Respuesta registrada"
+    "answeredShort": "Respuesta registrada",
+    "menteeNotice": "Respondiendo como {name} · {speaker} ve tus respuestas con tu nombre.",
+    "menteeSpeakerFallback": "quien presenta"
   },
   "answer": {
     "secondsLeft": "{seconds}s",

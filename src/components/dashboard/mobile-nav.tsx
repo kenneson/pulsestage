@@ -23,7 +23,7 @@ import {
   SettingsIcon,
   XIcon,
 } from "@/components/icons";
-import { isNavActive, NAV_LINKS } from "@/components/dashboard/nav-links";
+import { isNavActive, navLinksFor } from "@/components/dashboard/nav-links";
 
 /*
  * Navegação do painel no celular (abaixo de 768 px), com cara de aplicativo: barra superior fina,
@@ -31,14 +31,14 @@ import { isNavActive, NAV_LINKS } from "@/components/dashboard/nav-links";
  * computador vale só a barra lateral (nav-links.tsx).
  */
 
-type Profile = { name: string | null; email: string; avatarUrl: string | null; unreadInvites: number };
+type Profile = { name: string | null; email: string; avatarUrl: string | null; unreadInvites: number; isMentee?: boolean };
 
 const NEW_SESSION = "/dashboard/sessions/new";
 const INVITES = "/dashboard/convites";
 const ACCOUNT = "/dashboard/conta";
-// Abas fixas; o resto de NAV_LINKS (e Configurações) vai para a folha "Mais".
+// Abas fixas; o resto dos links (e Configurações) vai para a folha "Mais".
 const TAB_HREFS: readonly string[] = ["/dashboard", "/dashboard/sessions", "/dashboard/pesquisas"];
-const SHEET_LINKS = NAV_LINKS.filter((link) => !TAB_HREFS.includes(link.href));
+const sheetLinks = (isMentee: boolean) => navLinksFor(isMentee).filter((link) => !TAB_HREFS.includes(link.href));
 
 const badgeText = (count: number) => (count > 99 ? "99+" : String(count));
 
@@ -120,7 +120,7 @@ function TabItem({
 }
 
 /** Barra de abas fixa no rodapé do celular, com a folha "Mais". */
-export function MobileTabBar({ name, email, avatarUrl, unreadInvites }: Profile) {
+export function MobileTabBar({ name, email, avatarUrl, unreadInvites, isMentee = false }: Profile) {
   const t = useTranslations("dashboard.nav");
   const pathname = usePathname();
   const sheetRef = useRef<HTMLDialogElement>(null);
@@ -135,7 +135,7 @@ export function MobileTabBar({ name, email, avatarUrl, unreadInvites }: Profile)
 
   const active = (href: string, exact: boolean) => isNavActive(pathname, href, exact);
   const sessionsActive = active("/dashboard/sessions", false) && !active(NEW_SESSION, false);
-  const moreActive = SHEET_LINKS.some((link) => active(link.href, link.exact)) || active(ACCOUNT, false);
+  const moreActive = sheetLinks(isMentee).some((link) => active(link.href, link.exact)) || active(ACCOUNT, false);
 
   function openSheet() {
     const sheet = sheetRef.current;
@@ -213,7 +213,7 @@ export function MobileTabBar({ name, email, avatarUrl, unreadInvites }: Profile)
           </div>
 
           <ul className="mx-3 flex flex-col overflow-hidden rounded-xl border bg-background/60">
-            {[...SHEET_LINKS, { href: ACCOUNT, label: "settings", exact: false, icon: SettingsIcon } as const].map((link) => {
+            {[...sheetLinks(isMentee), { href: ACCOUNT, label: "settings", exact: false, icon: SettingsIcon } as const].map((link) => {
               const current = active(link.href, link.exact);
               const isInvites = link.href === INVITES;
               return (

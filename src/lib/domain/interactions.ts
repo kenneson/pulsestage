@@ -388,7 +388,11 @@ const descriptionSchema = z.string().trim().max(1000).optional();
 export const NOTES_MAX = 2000;
 const notesSchema = z.string().trim().max(NOTES_MAX, "validation.notesTooLong").optional();
 
-const base = { title: titleSchema, description: descriptionSchema, notes: notesSchema };
+/** Tema da pergunta (evolução dos mentorados por tema). */
+export const TOPIC_MAX = 60;
+const topicSchema = z.string().trim().max(TOPIC_MAX, "validation.topicTooLong").optional();
+
+const base = { title: titleSchema, description: descriptionSchema, notes: notesSchema, topic: topicSchema };
 
 /** Gabarito do "Adivinhe o número". */
 export const guessAnswerKeySchema = z.object({ value: numberSchema });
@@ -537,6 +541,7 @@ export type InteractionParts = {
   title: string;
   description?: string;
   notes?: string;
+  topic?: string;
   settings: NormalizedSettings;
   options: OptionInput[];
   /** guess_number: { value }; quiz_text: { accepted } */
@@ -544,8 +549,8 @@ export type InteractionParts = {
 };
 
 /** Monta a entrada do builder: só os ajustes que valem para o tipo (o resto dos settings achatados fica de fora). */
-export function buildInteractionInput({ type, title, description, notes, settings: s, options, answerKey }: InteractionParts): InteractionInput {
-  const head = { title, description, ...(notes !== undefined ? { notes } : {}) };
+export function buildInteractionInput({ type, title, description, notes, topic, settings: s, options, answerKey }: InteractionParts): InteractionInput {
+  const head = { title, description, ...(notes !== undefined ? { notes } : {}), ...(topic !== undefined ? { topic } : {}) };
   const common = { timerSeconds: s.timerSeconds, hideResults: s.hideResults, showResultsOnPhone: s.showResultsOnPhone };
   const optional = (value: string | null) => value ?? undefined;
   switch (type) {

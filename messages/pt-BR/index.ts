@@ -21,8 +21,9 @@ import integrations from "./integrations.json";
 import guide from "./guide.json";
 import email from "./email.json";
 import templates from "./templates.json";
+import mentorship from "./mentorship.json";
 
-const messages = { common, errors, domain, landing, legal, auth, dashboard, session, builder, live, display, participant, results, analytics, surveys, account, profile, integrations, guide, email, templates };
+const messages = { common, errors, domain, landing, legal, auth, dashboard, session, builder, live, display, participant, results, analytics, surveys, account, profile, integrations, guide, email, templates, mentorship };
 
 export type Messages = typeof messages;
 export default messages;

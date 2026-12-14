@@ -91,7 +91,7 @@ export function LoginForm({ next, notice, signupHref }: { next?: string; notice?
 }
 
 /** Links já com o prefixo de idioma da página (getPublicHref no servidor). */
-export function SignUpForm({ loginHref, privacyHref }: { loginHref: string; privacyHref: string }) {
+export function SignUpForm({ loginHref, privacyHref, next }: { loginHref: string; privacyHref: string; next?: string }) {
   const t = useTranslations("auth.signup");
   const [state, action, pending] = useActionState(signUpAction, initial);
   return (
@@ -105,9 +105,10 @@ export function SignUpForm({ loginHref, privacyHref }: { loginHref: string; priv
           <Alert tone="success">{state.message}</Alert>
         ) : (
           <div className="grid gap-4">
-            <GoogleSignIn />
+            <GoogleSignIn next={next} />
             <form action={action} className="grid gap-4">
               <TimeZoneInput />
+              {next ? <input type="hidden" name="next" value={next} /> : null}
               <Field>
                 <Label htmlFor="name">{t("name")}</Label>
                 <Input id="name" name="name" autoComplete="name" required maxLength={120} />

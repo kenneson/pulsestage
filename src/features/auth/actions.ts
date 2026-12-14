@@ -62,6 +62,8 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   const tr = await getMessageTranslator();
   const parsed = signUpSchema.safeParse(formValues(formData, ["name", "email", "password"] as const));
   if (!parsed.success) return { error: tr.issue(parsed.error) };
+  // Para onde volta depois de confirmar o e-mail (ex.: o convite de mentoria).
+  const next = safeNextPath(formValues(formData, ["next"] as const).next);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -70,13 +72,13 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
     options: {
       // Idioma e fuso do navegador vão para o perfil (trigger handle_new_user).
       data: { name: parsed.data.name, locale: await getRequestLocale(), time_zone: browserTimeZone(formData) },
-      emailRedirectTo: `${publicEnv.appUrl}/auth/callback?next=/dashboard`,
+      emailRedirectTo: `${publicEnv.appUrl}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) return { error: tr.message(authErrorKey(error.message)) };
   if (!data.session) return { message: (await getTranslations("auth.signup"))("checkEmail") };
 
-  redirect("/dashboard");
+  redirect(next);
 }
 
 export async function signInAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {

@@ -46,6 +46,7 @@ export const PresentationIcon = (p: IconProps) => <Icon {...p}><rect x="3" y="4"
 export const ClipboardIcon = (p: IconProps) => <Icon {...p}><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 3h6v3H9zM9 11h6M9 15h4" /></Icon>;
 export const LibraryIcon = (p: IconProps) => <Icon {...p}><path d="M4 5v14M9 5v14" /><path d="m14 5.5 4.5 13" /></Icon>;
 export const TrendingUpIcon = (p: IconProps) => <Icon {...p}><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></Icon>;
+export const SproutIcon = (p: IconProps) => <Icon {...p}><path d="M7 20h10M12 20v-8" /><path d="M12 12c0-3.3-2.7-6-6-6H4v2c0 3.3 2.7 6 6 6h2" /><path d="M12 10c0-3.3 2.7-6 6-6h2v2c0 3.3-2.7 6-6 6h-2" /></Icon>;
 export const BookIcon = (p: IconProps) => <Icon {...p}><path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2z" /><path d="M22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" /></Icon>;
 export const SettingsIcon = (p: IconProps) => <Icon {...p}><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1" /><circle cx="15" cy="6" r="2" /><circle cx="9" cy="12" r="2" /><circle cx="17" cy="18" r="2" /></Icon>;
 export const UserIcon = (p: IconProps) => <Icon {...p}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></Icon>;

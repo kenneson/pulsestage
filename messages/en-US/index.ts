@@ -22,8 +22,9 @@ import integrations from "./integrations.json";
 import guide from "./guide.json";
 import email from "./email.json";
 import templates from "./templates.json";
+import mentorship from "./mentorship.json";
 
 // `satisfies` faz o tsc acusar qualquer chave que falte em relação ao português.
-const messages = { common, errors, domain, landing, legal, auth, dashboard, session, builder, live, display, participant, results, analytics, surveys, account, profile, integrations, guide, email, templates } satisfies Messages;
+const messages = { common, errors, domain, landing, legal, auth, dashboard, session, builder, live, display, participant, results, analytics, surveys, account, profile, integrations, guide, email, templates, mentorship } satisfies Messages;
 
 export default messages;

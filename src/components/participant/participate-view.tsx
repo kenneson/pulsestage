@@ -79,7 +79,7 @@ export function ParticipateView({
   /** ritmo próprio: o roteiro lido junto com a página */
   initialJourney?: JourneyResponse | null;
   /** nome, avatar e equipe escolhidos ao entrar */
-  me: { name: string | null; avatar: string | null; team?: PublicTeam | null };
+  me: { name: string | null; avatar: string | null; team?: PublicTeam | null; mentor?: string | null };
 }) {
   const t = useTranslations("participant.view");
   const hasBrandLogo = Boolean(useBrand()?.logoUrl);
@@ -265,6 +265,12 @@ export function ParticipateView({
           ) : null}
         </span>
       </header>
+      {/* Mentorado: lembra que esta participação é vista pelo nome. */}
+      {me.mentor != null ? (
+        <p className="mt-3 rounded-md border border-primary/30 bg-primary/5 px-3 py-2 text-xs text-muted-foreground">
+          {t("menteeNotice", { name: me.name ?? "", speaker: me.mentor || t("menteeSpeakerFallback") })}
+        </p>
+      ) : null}
       <main className="flex flex-1 flex-col justify-center py-6 max-md:py-5" aria-live="polite">
         {error ? <Alert className="mb-4">{error}</Alert> : null}
         <AnimatePresence mode="wait" initial={false}>

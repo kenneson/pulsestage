@@ -28,6 +28,8 @@ export type InteractionDraft = {
   options: EditableOption[];
   /** notas do palestrante (só ele vê, na sala ao vivo) */
   notes: string;
+  /** tema da pergunta (evolução dos mentorados) */
+  topic: string;
   /** "Adivinhe o número": resposta certa (null = ainda não preenchida) */
   answerValue: number | null;
   /** "Quiz de digitar": respostas aceitas */
@@ -46,6 +48,7 @@ export function emptyDraft(type: InteractionType): InteractionDraft {
       ? Array.from({ length: DEFAULT_OPTION_COUNT }, (_, i) => defaultOption(type === "quiz" && i === 0))
       : [],
     notes: "",
+    topic: "",
     answerValue: null,
     accepted: type === "quiz_text" ? [""] : [],
   };
@@ -69,6 +72,7 @@ export function draftFromRow(
       .sort((a, b) => a.position - b.position)
       .map((o) => ({ id: o.id, label: o.label, isCorrect: o.is_correct, points: o.points, imagePath: o.image_path })),
     notes: row.speaker_notes ?? "",
+    topic: row.topic ?? "",
     answerValue: guess?.value ?? null,
     accepted: text?.accepted ?? (type === "quiz_text" ? [""] : []),
   };
@@ -82,6 +86,7 @@ export function draftFromInput(input: ParsedInteractionInput): InteractionDraft 
     title: input.title,
     description: input.description ?? "",
     notes: input.notes ?? "",
+    topic: input.topic ?? "",
     settings: { ...base.settings, ...normalizeSettings(input.type, input.settings) },
     options:
       "options" in input
@@ -105,6 +110,7 @@ export function draftToInput(draft: InteractionDraft): InteractionInput {
     title: draft.title,
     description: draft.description || undefined,
     notes: draft.notes.trim(),
+    topic: draft.topic.trim(),
     settings: draft.settings,
     options: draft.options.map((o) => ({
       id: o.id,

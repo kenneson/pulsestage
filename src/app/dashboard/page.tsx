@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { loadSpeakerHistory } from "@/lib/data/analytics";
 import { getSpeakerProfile } from "@/lib/data/profile";
+import { isMentee } from "@/lib/data/mentorships";
 import { average } from "@/lib/domain/metrics";
 import { toSessionStatus } from "@/lib/domain/session";
 import { formatInt, formatPercent, formatScore } from "@/lib/format";
@@ -39,6 +41,8 @@ export default async function DashboardPage() {
     getTranslations("domain"),
     getLocale(),
   ]);
+  // Conta só de mentorado (nenhuma sessão criada): o Início é a própria evolução.
+  if (sessions.length === 0 && (await isMentee(profile.id))) redirect("/dashboard/minha-evolucao");
   const tActions = await getTranslations("common.actions");
   const [interactions, customTemplates] = await Promise.all([
     supabase.from("interactions").select("session_id"),

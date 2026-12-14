@@ -23,3 +23,7 @@ export function joinUrl(code: string): string {
 export function feedbackUrl(sessionId: string): string {
   return `${publicEnv.appUrl}/feedback/${sessionId}`;
 }
+
+export function mentorshipInviteUrl(token: string): string {
+  return `${publicEnv.appUrl}/mentoria/${token}`;
+}

@@ -375,6 +375,7 @@ export type Database = {
           settings: Json
           speaker_notes: string | null
           title: string
+          topic: string | null
           type: string
           updated_at: string
         }
@@ -392,6 +393,7 @@ export type Database = {
           settings?: Json
           speaker_notes?: string | null
           title: string
+          topic?: string | null
           type: string
           updated_at?: string
         }
@@ -409,6 +411,7 @@ export type Database = {
           settings?: Json
           speaker_notes?: string | null
           title?: string
+          topic?: string | null
           type?: string
           updated_at?: string
         }
@@ -418,6 +421,75 @@ export type Database = {
             columns: ["session_id"]
             isOneToOne: false
             referencedRelation: "sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mentorships: {
+        Row: {
+          age_confirmed: boolean
+          consent_version: string | null
+          consented_at: string | null
+          created_at: string
+          email: string | null
+          ended_at: string | null
+          ended_by: string | null
+          group_name: string | null
+          id: string
+          invite_token: string | null
+          mentee_id: string | null
+          name: string
+          speaker_id: string
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          age_confirmed?: boolean
+          consent_version?: string | null
+          consented_at?: string | null
+          created_at?: string
+          email?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          group_name?: string | null
+          id?: string
+          invite_token?: string | null
+          mentee_id?: string | null
+          name: string
+          speaker_id: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          age_confirmed?: boolean
+          consent_version?: string | null
+          consented_at?: string | null
+          created_at?: string
+          email?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          group_name?: string | null
+          id?: string
+          invite_token?: string | null
+          mentee_id?: string | null
+          name?: string
+          speaker_id?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mentorships_mentee_id_fkey"
+            columns: ["mentee_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mentorships_speaker_id_fkey"
+            columns: ["speaker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -466,6 +538,7 @@ export type Database = {
           id: string
           session_id: string
           team_id: string | null
+          user_id: string | null
         }
         Insert: {
           anonymous?: boolean
@@ -475,6 +548,7 @@ export type Database = {
           id?: string
           session_id: string
           team_id?: string | null
+          user_id?: string | null
         }
         Update: {
           anonymous?: boolean
@@ -484,8 +558,16 @@ export type Database = {
           id?: string
           session_id?: string
           team_id?: string | null
+          user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "participants_session_id_fkey"
             columns: ["session_id"]
@@ -1385,6 +1467,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_mentorship: {
+        Args: { p_adult: boolean; p_token: string; p_version: string }
+        Returns: string
+      }
       arrange_interactions: {
         Args: {
           p_after_slides: number[]
@@ -1398,12 +1484,23 @@ export type Database = {
         Args: { p_prize_id: string; p_session_id: string }
         Returns: string
       }
+      end_mentorship: { Args: { p_id: string }; Returns: undefined }
       forfeit_raffle_winner: {
         Args: { p_winner_id: string }
         Returns: undefined
       }
       generate_join_code: { Args: { len?: number }; Returns: string }
       is_session_owner: { Args: { p_session_id: string }; Returns: boolean }
+      mentorship_invite: {
+        Args: { p_token: string }
+        Returns: {
+          id: string
+          mentee_name: string
+          speaker_avatar: string
+          speaker_id: string
+          speaker_name: string
+        }[]
+      }
       moderate_question: {
         Args: { p_question_id: string; p_status: string }
         Returns: undefined
@@ -1411,6 +1508,35 @@ export type Database = {
       moderate_response: {
         Args: { p_response_id: string; p_visible: boolean }
         Returns: undefined
+      }
+      my_mentee_responses: {
+        Args: never
+        Returns: {
+          interaction_id: string
+          interaction_title: string
+          interaction_type: string
+          mentorship_id: string
+          participant_id: string
+          session_date: string
+          session_id: string
+          session_title: string
+          speaker_id: string
+          speaker_name: string
+          topic: string
+          value: Json
+        }[]
+      }
+      my_mentorships: {
+        Args: never
+        Returns: {
+          consented_at: string
+          ended_at: string
+          id: string
+          speaker_avatar: string
+          speaker_id: string
+          speaker_name: string
+          status: string
+        }[]
       }
       raffle_is_eligible: {
         Args: { p_mode: string; p_participant_id: string; p_session_id: string }
@@ -1426,6 +1552,10 @@ export type Database = {
       }
       recompute_interaction_results: {
         Args: { p_interaction_id: string }
+        Returns: undefined
+      }
+      renew_mentorship_invite: {
+        Args: { p_id: string; p_token: string }
         Returns: undefined
       }
       reorder_interactions: {

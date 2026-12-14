@@ -31,7 +31,11 @@
     "submitting": "Joining…",
     "terms": "By joining, you agree to the <link>privacy policy</link>.",
     "teamLegend": "Choose your team",
-    "teamHint": "If you don't choose, you join the team with the fewest people."
+    "teamHint": "If you don't choose, you join the team with the fewest people.",
+    "menteeNotice": "You'll join as {name}, in your mentorship with {speaker}. {speaker} sees your answers with your name.",
+    "menteeSpeakerFallback": "the presenter",
+    "joinAsGuest": "Join as a guest this time (don't link to my account)",
+    "menteeLogin": "I'm a mentee: sign in to my account"
   },
   "participate": {
     "metaTitle": "Participate"
@@ -52,7 +56,9 @@
     "askSpeaker": "Ask the speaker",
     "team": "Your team: {name}",
     "liveResults": "Live results",
-    "answeredShort": "Answer recorded"
+    "answeredShort": "Answer recorded",
+    "menteeNotice": "Answering as {name} · {speaker} sees your answers with your name.",
+    "menteeSpeakerFallback": "the presenter"
   },
   "answer": {
     "secondsLeft": "{seconds}s",

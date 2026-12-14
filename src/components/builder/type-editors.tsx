@@ -7,6 +7,7 @@ import {
   isScoredType,
   NOTES_MAX,
   supportsTimer,
+  TOPIC_MAX,
   type NormalizedSettings,
 } from "@/lib/domain/interactions";
 import { toEmbedUrl } from "@/lib/domain/content";
@@ -414,6 +415,25 @@ export function CommonSettings({ ctx }: { ctx: EditorContext }) {
         />
       ) : null}
     </Collapsible>
+  );
+}
+
+/** Tema da pergunta: agrupa os acertos dos mentorados por assunto ("Evolução por tema"). */
+export function TopicField({ ctx }: { ctx: EditorContext }) {
+  const t = useTranslations("builder.topic");
+  return (
+    <Field>
+      <Label htmlFor="interaction-topic">{t("label")}</Label>
+      <Input
+        id="interaction-topic"
+        value={ctx.draft.topic}
+        maxLength={TOPIC_MAX}
+        placeholder={t("placeholder")}
+        autoComplete="off"
+        onChange={(e) => ctx.update({ topic: e.target.value })}
+      />
+      <p className="text-xs text-muted-foreground">{t("hint")}</p>
+    </Field>
   );
 }
 

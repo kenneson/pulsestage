@@ -295,5 +295,10 @@
     "hidden": "Hidden results",
     "onPhone": "Results on phones",
     "points": "{points} pts"
+  },
+  "topic": {
+    "label": "Topic (optional)",
+    "placeholder": "E.g. Prompts, Ethics, Sales",
+    "hint": "Groups correct answers by subject in your mentees' progress. Use the same name across sessions."
   }
 }

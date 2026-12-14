@@ -42,7 +42,7 @@
     "invalidWebsite": "Site inválido.",
     "invalidLinkedin": "Use o endereço do seu perfil no LinkedIn.",
     "maxTopics": "Use até {max} temas.",
-    "topicTooLong": "Cada tema pode ter até {max} caracteres.",
+    "topicTooLong": "O tema pode ter até 60 caracteres.",
     "nameRequired": "Informe seu nome.",
     "emailRequired": "Informe seu e-mail.",
     "emailTooLong": "E-mail muito longo.",

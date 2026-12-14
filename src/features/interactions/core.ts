@@ -35,6 +35,7 @@ function extraColumns(input: ParsedInteractionInput) {
   return {
     answer_key: answerKey ? (answerKey as Json) : null,
     speaker_notes: input.notes || null,
+    topic: input.topic ? input.topic.replace(/\s+/g, " ") : null,
   };
 }
 

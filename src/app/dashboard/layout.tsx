@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { getSpeakerProfile } from "@/lib/data/profile";
 import { countUnreadContacts } from "@/lib/data/speaker-profile";
+import { isMentee } from "@/lib/data/mentorships";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardSidebar } from "@/components/dashboard/nav-links";
 import { SIDEBAR_COOKIE } from "@/components/dashboard/sidebar-cookie";
@@ -10,12 +11,12 @@ import { MotionProvider } from "@/components/motion/motion-provider";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const profile = await getSpeakerProfile();
-  const unreadInvites = await countUnreadContacts(await createClient());
+  const [unreadInvites, mentee] = await Promise.all([countUnreadContacts(await createClient()), isMentee(profile.id)]);
   const sidebarCollapsed = (await cookies()).get(SIDEBAR_COOKIE)?.value === "collapsed";
 
   // A barra lateral vai sempre: a moldura a esconde na sala ao vivo (decidido no navegador, pelo caminho).
   // Motion no painel: sala ao vivo (resultados, ranking, seletor do telão) e prévia das perguntas.
-  const nav = { name: profile.name, email: profile.email, avatarUrl: profile.avatarUrl, unreadInvites };
+  const nav = { name: profile.name, email: profile.email, avatarUrl: profile.avatarUrl, unreadInvites, isMentee: mentee };
   // Barra lateral no computador; no celular, barra superior e abas embaixo (mobile-nav.tsx).
   return (
     <MotionProvider>

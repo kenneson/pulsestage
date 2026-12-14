@@ -13,6 +13,7 @@ import { Logo } from "@/components/logo";
 import { JoinCodeForm } from "@/components/join-code-form";
 import { JoinForm } from "@/components/participant/join-form";
 import { getJoinTeams } from "@/lib/data/participant-teams";
+import { loggedInUserId, menteeJoinInfo, sessionHasMentees } from "@/lib/data/mentee-join";
 
 // Uma leitura por requisição, compartilhada entre os metadados e a página.
 const loadSession = cache(async (rawCode: string) => {
@@ -71,7 +72,14 @@ export default async function JoinCodePage({ params }: { params: Promise<{ code:
 
   if (await getParticipantIdFromCookie(session.id)) redirect(`/session/${session.id}/participate`);
   // Equipes: a pessoa escolhe a sua (sem escolha, o servidor põe na menor).
-  const teams = await getJoinTeams(createAdminClient(), session.id);
+  const admin = createAdminClient();
+  const teams = await getJoinTeams(admin, session.id);
+  // Mentorado logado: a participação fica ligada à conta (com aviso e a opção de entrar como avulso).
+  // Sem login: se o palestrante tem mentorados, um link discreto para entrar na conta.
+  const userId = await loggedInUserId();
+  const mentee = userId ? await menteeJoinInfo(admin, session.id, userId) : null;
+  const menteeLoginHref =
+    !userId && (await sessionHasMentees(admin, session.id)) ? `/login?next=${encodeURIComponent(`/join/${session.joinCode}`)}` : null;
 
   return (
     <SessionIntl locale={session.locale}>
@@ -82,7 +90,7 @@ export default async function JoinCodePage({ params }: { params: Promise<{ code:
           {/* Rascunho: já dá para entrar; a tela do celular espera o início sozinha. */}
           {session.status === "draft" ? <p className="mt-2 text-sm text-muted-foreground">{t("notStarted")}</p> : null}
         </div>
-        <JoinForm code={session.joinCode} teams={teams} />
+        <JoinForm code={session.joinCode} teams={teams} mentee={mentee} menteeLoginHref={menteeLoginHref} />
       </Shell>
     </SessionIntl>
   );

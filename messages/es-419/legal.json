@@ -74,5 +74,9 @@
   "rights": {
     "title": "Tus derechos",
     "text": "Según la LGPD (Ley General de Protección de Datos de Brasil), puedes solicitar el acceso, la corrección o la eliminación de tus datos y revocar la autorización de contacto. Para los datos de una sesión, comunícate con su presentador u organizador, que puede eliminar la sesión completa en cualquier momento."
+  },
+  "mentorship": {
+    "title": "Mentoreados",
+    "text": "Quien participa como invitado sigue sin cuenta. Un presentador puede invitar a algunas personas a su mentoría: la invitación llega por un enlace y solo vale cuando la persona, con su propia cuenta abierta y con 18 años o más, acepta un texto que enumera todo lo que se compartirá (guardamos la fecha y la versión de ese texto). Desde entonces, cuando entra con el código a una sesión de ese presentador con la cuenta abierta, la participación queda vinculada a la cuenta, y el presentador ve con su nombre la asistencia, las respuestas (incluidas las abiertas), los aciertos en el quiz, la posición en el ranking y las respuestas a la encuesta posterior al evento. Solo en las sesiones de ese presentador: en las de otras personas nada cambia. La persona puede entrar como invitada a una sesión y dejar de compartir en cualquier momento en “Mi evolución”; el presentador también puede finalizar. Al finalizar, las participaciones dejan de estar vinculadas a la cuenta y el presentador ya no ve nada por nombre, incluso lo respondido antes. Eliminar la cuenta finaliza todas las mentorías."
   }
 }

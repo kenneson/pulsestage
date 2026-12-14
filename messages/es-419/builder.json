@@ -295,5 +295,10 @@
     "hidden": "Resultados ocultos",
     "onPhone": "Resultado en el celular",
     "points": "{points} pts"
+  },
+  "topic": {
+    "label": "Tema (opcional)",
+    "placeholder": "Ej.: Prompts, Ética, Ventas",
+    "hint": "Agrupa los aciertos por tema en la evolución de tus mentoreados. Usa el mismo nombre en distintas sesiones."
   }
 }

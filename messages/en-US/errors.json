@@ -42,7 +42,7 @@
     "invalidWebsite": "Invalid website.",
     "invalidLinkedin": "Use your LinkedIn profile address.",
     "maxTopics": "Use up to {max} topics.",
-    "topicTooLong": "Each topic can be up to {max} characters.",
+    "topicTooLong": "The topic can be up to 60 characters.",
     "nameRequired": "Enter your name.",
     "emailRequired": "Enter your email.",
     "emailTooLong": "The email is too long.",

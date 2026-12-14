@@ -252,6 +252,20 @@
   (`scripts/build-slide-art.mjs`; mapas `scripts/slide-art.map.mjs` e `slide-art-material.map.mjs`). unDraw não
   serve: a licença proíbe usar as ilustrações dentro de um app.
 
+- **Mentorados** (migration `20261214000000_mentorships.sql`): quem participa avulso continua sem conta; o mentorado tem
+  conta (a mesma do palestrante: uma conta serve aos dois papéis). `mentorships` (palestrante, mentorado, nome, e-mail,
+  turma, `invited|active|ended`, token do convite, versão do texto aceito, 18+): o palestrante só grava cadastro (grants
+  por coluna); aceitar, encerrar e novo link só por `accept_mentorship()`/`end_mentorship()`/`renew_mentorship_invite()`.
+  Convite público em `/mentoria/[token]` (`mentorship_invite()`, lista `MENTEE_SHARED_DATA`; entrar/criar conta com
+  `?next=`). Na entrada pelo código, `lib/data/mentee-join.ts` lê o login (exceção à regra "participante sem Supabase
+  Auth": só para ligar; a escrita segue pelo servidor com o cookie) e grava `participants.user_id` se houver vínculo
+  ativo com o dono da sessão; aviso no celular e "Entrar como avulso desta vez". Encerrar ou apagar o vínculo desliga
+  as participações daquele palestrante (trigger `mentorships_unlink`). O palestrante vê tudo (presença, respostas
+  inclusive abertas, quiz, pesquisa) em `/dashboard/mentorados` e `/dashboard/mentorados/[id]`; o mentorado vê
+  `/dashboard/minha-evolucao` (`my_mentorships()`, `my_mentee_responses()`; conta sem sessões cai ali). Regras em
+  `lib/domain/mentorship.ts` (resumo por sessão e por tema, tendência, média da turma, limite já pronto para o plano
+  pago). `interactions.topic` ("Tema" no editor) agrupa os acertos do quiz por assunto. Textos na área `mentorship`.
+
 ## Mapa do código
 - `src/lib/domain/` regras puras (status, interações, palavras, resultados, métricas). Sem I/O.
 - `src/lib/data/` leituras no servidor. `sessions.ts`/`analytics.ts` usam o cliente do speaker (RLS);
@@ -272,6 +286,7 @@
 ## Regras inegociáveis
 - TypeScript estrito, sem `any`. Zod em toda entrada (formulários, Server Actions, Route Handlers, saída da IA).
 - Participantes não usam Supabase Auth e nunca escrevem direto no banco: tudo passa pelo servidor após validar o cookie assinado (seção 0.1).
+  Exceção: o servidor lê o login do mentorado só para ligar a participação à conta (`lib/data/mentee-join.ts`).
 - Secret key do Supabase só em módulos com `import "server-only"`.
 - Realtime público só lê `session_live_state` e `interaction_results` (seção 0.2).
 - Quiz e word cloud: cálculo no servidor (seção 0.3).

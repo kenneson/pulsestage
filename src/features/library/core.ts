@@ -26,7 +26,7 @@ export async function copyInteractions(
   const { data: sources, error } = await supabase
     .from("interactions")
     .select(
-      "type, title, description, settings, answer_key, speaker_notes, position, after_slide, id, interaction_options(label, position, is_correct, points, image_path)",
+      "type, title, description, settings, answer_key, speaker_notes, topic, position, after_slide, id, interaction_options(label, position, is_correct, points, image_path)",
     )
     .in("id", sourceIds);
   if (error) throw new Error(error.message);
@@ -54,6 +54,7 @@ export async function copyInteractions(
     // Gabarito (adivinhe o número, quiz de digitar) e notas do palestrante vão junto.
     answer_key: s.answer_key,
     speaker_notes: s.speaker_notes,
+    topic: s.topic,
     position: start + index,
     after_slide: keepDeckPosition ? s.after_slide : null,
   }));
