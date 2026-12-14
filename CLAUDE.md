@@ -226,8 +226,12 @@
   curtos, validados e ajustados em `lib/domain/slide-design.ts` (`normalizeDesignedSlide`, limites, temas `placa|noite|
   papel|sinal` com contraste testado e cor da marca no destaque). `sessions.slide_design` guarda tema, lote (`batch`),
   `enabled` e um slide por página: a numeração não muda, então perguntas, notas, telão e sala ao vivo seguem iguais;
-  trocar o PDF apaga, reordenar e duplicar levam junto. O navegador pede lotes de 3 páginas
-  (`features/slides/design-actions.ts`, limite por speaker em `lib/domain/design-limit.ts`) e salva o deck no fim.
+  trocar o PDF apaga, reordenar e duplicar levam junto. A geração roda no servidor depois da resposta (`after`,
+  `maxDuration = 300` na página da sessão; `runDesignJob` em `features/slides/design-core.ts`): lotes de 3 páginas,
+  cada um gravado em `slide_design.job` com trava otimista (token + páginas feitas). O speaker pode trocar de etapa;
+  a tela lê `/api/slides/[id]/design` a cada 2,5 s, retoma uma geração parada há 60 s (`isDesignJobStale`) e
+  "Parar" mantém o que já foi desenhado (regras em `lib/domain/slide-design.ts`; limite por speaker em
+  `lib/domain/design-limit.ts`). "Gerar de novo" um slide continua um pedido direto.
   IA dos slides (`runSlideDesign` em `lib/ai/slides.ts`, testada com IAs falsas em `tests/ai-slides.test.ts`):
   com `AI_REVIEW_PROVIDER/AI_REVIEW_API_KEY/AI_REVIEW_MODEL` (ex.: Claude Haiku), ela desenha sozinha (modo `single`,
   padrão) e o provedor principal (`AI_PROVIDER`, ex.: Groq) é a reserva. `AI_SLIDES_FLOW=draft-review`: o principal

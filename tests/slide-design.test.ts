@@ -245,3 +245,48 @@ test("números: cabem numa linha no cartão, todos do mesmo tamanho; 4 longos vi
   assert.equal(long.columns, 3);
   assert.ok(long.valueCqw * 0.62 * "R$ 2,5 milhões".length <= (87 - 4) / 3 - 5.2 + 0.01);
 });
+
+test("geração no servidor: começa, grava lotes em ordem, ignora lote repetido ou de geração trocada", async () => {
+  const { startDesignJob, nextDesignPages, recordDesignBatch, finishDesignJob, isDesignJobStale } = await import(
+    "../src/lib/domain/slide-design.ts"
+  );
+  const T1 = "aaaaaaaa-1111-4111-8111-111111111111";
+  const now = new Date("2026-12-14T12:00:00Z");
+  const opts = { theme: "noite" as const, iconStyle: "material" as const, artStyle: "material" as const };
+  // Sem desenho ainda: nasce com originais, desligado, e a geração aberta.
+  let d = startDesignJob(null, { batch: BATCH, count: 5 }, opts, T1, now);
+  assert.equal(d.enabled, false);
+  assert.equal(d.slides.length, 5);
+  assert.deepEqual(nextDesignPages(d.job!), [1, 2, 3]);
+  const s = (title: string) => ({ layout: "section" as const, title });
+  d = recordDesignBatch(d, T1, [1, 2, 3], [s("a"), s("b"), s("c")], now)!;
+  assert.equal(d.job!.done, 3);
+  assert.deepEqual(nextDesignPages(d.job!), [4, 5]);
+  // Lote repetido (outro processo já gravou) e geração trocada: não valem.
+  assert.equal(recordDesignBatch(d, T1, [1, 2, 3], [s("x")], now), null);
+  assert.equal(recordDesignBatch(d, "bbbbbbbb-2222-4222-8222-222222222222", [4, 5], [s("x")], now), null);
+  // Parar no meio: o que ficou pronto entra, o resto fica como estava; liga no telão.
+  const stopped = finishDesignJob(d, "stopped");
+  assert.equal(stopped.job, undefined);
+  assert.equal(stopped.enabled, true);
+  assert.equal(stopped.theme, "noite");
+  assert.deepEqual(stopped.slides.map((x) => x.layout), ["section", "section", "section", "original", "original"]);
+  assert.deepEqual(stopped.lastJob, { status: "stopped", token: T1 });
+  // Parada há mais de um minuto.
+  assert.equal(isDesignJobStale(d.job!, new Date(now.getTime() + 30_000)), false);
+  assert.equal(isDesignJobStale(d.job!, new Date(now.getTime() + 61_000)), true);
+});
+
+test("gerar de novo guarda o desenho atual até terminar", async () => {
+  const { startDesignJob, recordDesignBatch, finishDesignJob, activeDesign } = await import("../src/lib/domain/slide-design.ts");
+  const T = "cccccccc-3333-4333-8333-333333333333";
+  const now = new Date();
+  const current = design();
+  let d = startDesignJob(current, { batch: BATCH, count: 3 }, { theme: "papel", iconStyle: "lucide", artStyle: "3d" }, T, now);
+  // Durante a geração, o telão segue com o desenho anterior.
+  assert.equal(activeDesign(d, { slides_batch: BATCH, slide_count: 3 })?.theme, "placa");
+  d = recordDesignBatch(d, T, [1, 2, 3], [{ layout: "statement", text: "Nova" }], now)!;
+  const done = finishDesignJob(d, "done");
+  assert.equal(done.theme, "papel");
+  assert.deepEqual(done.slides.map((x) => x.layout), ["statement", "original", "original"]);
+});

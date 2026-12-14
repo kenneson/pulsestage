@@ -51,6 +51,9 @@ import { TeamsSettings } from "@/components/teams/teams-settings";
 import { DisclosureCard } from "@/components/ui/disclosure-card";
 import { getTeamsState } from "@/features/teams/data";
 
+// A geração da versão desenhada roda depois da resposta das ações desta página (`after`).
+export const maxDuration = 300;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("session.page");
   return { title: t("metaTitle") };
@@ -247,7 +250,6 @@ export default async function SessionBuilderPage({
           <SlideDesignPanel
             key={session.slides_batch}
             sessionId={id}
-            batch={session.slides_batch}
             slideUrls={slideUrls}
             initial={currentDesign(session.slide_design, session)}
             brandColor={brand?.color ?? null}

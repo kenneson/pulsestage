@@ -95,8 +95,108 @@ export const slideDesignSchema = z.object({
   /** Ligado: telão e sala ao vivo mostram a versão desenhada. */
   enabled: z.boolean(),
   slides: z.array(designedSlideSchema).min(1).max(MAX_SLIDES),
+  /** Geração em andamento no servidor (os slides atuais seguem no telão até ela terminar). */
+  job: z.lazy(() => designJobSchema).optional(),
+  /** Como terminou a última geração (a tela avisa uma vez). */
+  lastJob: z
+    .object({ status: z.enum(["done", "stopped", "failed"]), token: z.uuid() })
+    .optional(),
 });
 export type SlideDesign = z.infer<typeof slideDesignSchema>;
+
+/**
+ * Geração no servidor: um lote por vez, gravado no banco a cada lote. `slides` são as páginas já desenhadas, em
+ * ordem (1..done). `token` identifica esta geração: outra que começar, ou "Parar", a invalida. `heartbeat` é a hora
+ * do último lote gravado: parado há muito tempo (função encerrada, deck grande), a tela pede para retomar.
+ */
+export const designJobSchema = z.object({
+  token: z.uuid(),
+  theme: z.enum(SLIDE_THEMES),
+  iconStyle: z.enum(SLIDE_ICON_STYLES),
+  artStyle: z.enum(SLIDE_ART_STYLES),
+  total: z.number().int().min(1).max(MAX_SLIDES),
+  done: z.number().int().min(0).max(MAX_SLIDES),
+  slides: z.array(designedSlideSchema).max(MAX_SLIDES),
+  heartbeat: z.iso.datetime(),
+});
+export type DesignJob = z.infer<typeof designJobSchema>;
+
+/** Sem lote gravado há este tempo, a geração é dada como parada e pode ser retomada. */
+export const DESIGN_JOB_STALE_MS = 60_000;
+
+export type DesignJobOptions = { theme: SlideTheme; iconStyle: SlideIconStyle; artStyle: SlideArtStyle };
+
+/** Começa uma geração: guarda o desenho atual (ou cria um só com originais) e abre o trabalho. */
+export function startDesignJob(
+  current: SlideDesign | null,
+  deck: { batch: string; count: number },
+  options: DesignJobOptions,
+  token: string,
+  now: Date,
+): SlideDesign {
+  const base: SlideDesign = current ?? {
+    version: 1,
+    batch: deck.batch,
+    ...options,
+    enabled: false,
+    slides: Array.from({ length: deck.count }, () => ORIGINAL_SLIDE),
+  };
+  return {
+    ...base,
+    lastJob: undefined,
+    job: { token, ...options, total: deck.count, done: 0, slides: [], heartbeat: now.toISOString() },
+  };
+}
+
+/** Próximo lote (páginas a partir de 1) da geração; vazio quando terminou. */
+export function nextDesignPages(job: DesignJob, size: number = DESIGN_BATCH_SIZE): number[] {
+  const first = job.done + 1;
+  const last = Math.min(job.total, job.done + size);
+  return first > last ? [] : Array.from({ length: last - first + 1 }, (_, i) => first + i);
+}
+
+/**
+ * Grava um lote. null quando ele não vale mais: a geração foi trocada ou parada (`token`), ou outro processo
+ * já gravou essas páginas (`pages[0]` não é a próxima).
+ */
+export function recordDesignBatch(
+  design: SlideDesign,
+  token: string,
+  pages: readonly number[],
+  slides: readonly DesignedSlide[],
+  now: Date,
+): SlideDesign | null {
+  const job = design.job;
+  if (!job || job.token !== token || pages[0] !== job.done + 1) return null;
+  const added = pages.map((_, i) => slides[i] ?? ORIGINAL_SLIDE);
+  const all = [...job.slides, ...added].slice(0, job.total);
+  return { ...design, job: { ...job, slides: all, done: all.length, heartbeat: now.toISOString() } };
+}
+
+/**
+ * Fecha a geração: as páginas desenhadas substituem as do desenho anterior (as que faltaram ficam como estavam),
+ * com o tema e os estilos escolhidos. Liga no telão se algo foi desenhado.
+ */
+export function finishDesignJob(design: SlideDesign, status: "done" | "stopped" | "failed"): SlideDesign {
+  const job = design.job;
+  if (!job) return design;
+  const slides = design.slides.map((previous, i) => job.slides[i] ?? previous);
+  return {
+    ...design,
+    job: undefined,
+    theme: job.theme,
+    iconStyle: job.iconStyle,
+    artStyle: job.artStyle,
+    slides,
+    enabled: job.done > 0 ? true : design.enabled,
+    lastJob: { status, token: job.token },
+  };
+}
+
+/** A geração está parada há tempo demais (sem lote gravado)? */
+export function isDesignJobStale(job: DesignJob, now: Date, staleMs: number = DESIGN_JOB_STALE_MS): boolean {
+  return now.getTime() - Date.parse(job.heartbeat) > staleMs;
+}
 
 /** O que o telão e a sala ao vivo recebem: tema e um slide por página (null = sem versão desenhada). */
 export type ActiveDesign = { theme: SlideTheme; slides: DesignedSlide[]; iconStyle: SlideIconStyle; artStyle: SlideArtStyle };

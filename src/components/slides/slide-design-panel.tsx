@@ -1,14 +1,24 @@
 "use client";
 
 import { useRef, useState, useTransition } from "react";
+import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
-import { designSlidesBatchAction, removeSlideDesignAction, saveSlideDesignAction } from "@/features/slides/design-actions";
 import {
-  designBatches,
+  designSlidesBatchAction,
+  removeSlideDesignAction,
+  resumeSlideDesignJobAction,
+  saveSlideDesignAction,
+  startSlideDesignJobAction,
+  stopSlideDesignJobAction,
+} from "@/features/slides/design-actions";
+import { fetchJson, usePolling } from "@/lib/realtime/use-polling";
+import {
+  isDesignJobStale,
   ORIGINAL_SLIDE,
   SLIDE_THEMES,
+  slideDesignSchema,
   slidePalette,
   slideTexts,
   type DesignedSlide,
@@ -30,21 +40,24 @@ import { SLIDE_ART_STYLES, type SlideArtStyle } from "@/lib/domain/slide-art";
 import { ArtThumb } from "./art-thumb";
 import { SlideEditDialog } from "./slide-edit-dialog";
 
+const progressSchema = z.object({ design: slideDesignSchema.nullable() });
+
+/** Intervalo de leitura do andamento enquanto a geração roda no servidor. */
+const POLL_MS = 2500;
+
 /**
- * "Criar versão bonita": a IA desenha cada página (lotes de 3, um por vez, com progresso), o speaker revisa,
- * edita o texto, troca o tema e liga no telão. Cada mudança salva o deck desenhado inteiro.
+ * "Criar versão bonita": a geração roda no servidor (lotes de 3, gravados um a um) e esta tela só acompanha;
+ * o speaker pode ir para outras etapas e voltar. Depois revisa, edita o texto, troca o tema e liga no telão.
+ * Cada mudança salva o deck desenhado inteiro.
  */
 export function SlideDesignPanel({
   sessionId,
-  batch,
   slideUrls,
   initial,
   brandColor,
   live,
 }: {
   sessionId: string;
-  /** lote de imagens atual (o desenho se refere a ele) */
-  batch: string;
   slideUrls: string[];
   initial: SlideDesign | null;
   /** cor da marca, quando a sessão usa "Usar minha marca" */
@@ -60,17 +73,65 @@ export function SlideDesignPanel({
   const [theme, setTheme] = useState<SlideTheme>(initial?.theme ?? "placa");
   const [iconStyle, setIconStyle] = useState<SlideIconStyle>(initial?.iconStyle ?? "lucide");
   const [artStyle, setArtStyle] = useState<SlideArtStyle>(initial?.artStyle ?? "material");
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  // Slides que já voltaram da IA durante a geração (null = ainda não): aparecem na grade um a um.
-  const [arriving, setArriving] = useState<(DesignedSlide | null)[] | null>(null);
   const [busySlide, setBusySlide] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [pending, startTransition] = useTransition();
-  const stopRef = useRef(false);
-  const count = slideUrls.length;
-  const busy = progress !== null || busySlide !== null || pending;
+  // Gerações acompanhadas por esta tela (avisa como terminaram) e a última retomada pedida.
+  const watched = useRef(new Set<string>(initial?.job ? [initial.job.token] : []));
+  const resumedAt = useRef<string | null>(null);
+  const [resuming, setResuming] = useState(false);
+  const job = design?.job ?? null;
+  const busy = job !== null || busySlide !== null || pending;
   const palette = slidePalette(theme, brandColor);
   const look = { palette, serif: theme === "papel", iconStyle, artStyle };
+  const jobLook = job ? { palette: slidePalette(job.theme, brandColor), serif: job.theme === "papel", iconStyle: job.iconStyle, artStyle: job.artStyle } : look;
+
+  function adopt(next: SlideDesign | null) {
+    setDesign(next);
+    if (next && !next.job) {
+      setTheme(next.theme);
+      setIconStyle(next.iconStyle);
+      setArtStyle(next.artStyle);
+    }
+  }
+
+  /** A geração terminou (aqui ou em outra aba): avisa uma vez e atualiza o resto da página. */
+  function finished(next: SlideDesign | null) {
+    const last = next?.lastJob;
+    if (last && watched.current.has(last.token)) {
+      watched.current.delete(last.token);
+      if (last.status === "done") toast.success(t("created"));
+      else if (last.status === "stopped") toast(t("stopped"));
+      else toast.error(t("failedPartial"));
+    }
+    router.refresh();
+  }
+
+  usePolling(
+    async () => {
+      const result = await fetchJson(`/api/slides/${sessionId}/design`, (data) => progressSchema.parse(data));
+      if (!result) return;
+      const next = result.design;
+      adopt(next);
+      if (!next?.job) {
+        setResuming(false);
+        finished(next);
+        return;
+      }
+      watched.current.add(next.job.token);
+      // Sem lote novo há um tempo (a função do servidor acabou o tempo ou caiu): pede para retomar, uma vez.
+      if (isDesignJobStale(next.job, new Date()) && resumedAt.current !== next.job.heartbeat) {
+        resumedAt.current = next.job.heartbeat;
+        setResuming(true);
+        const resumed = await resumeSlideDesignJobAction(sessionId);
+        if (resumed.ok) adopt(resumed.data);
+      } else if (!isDesignJobStale(next.job, new Date())) {
+        setResuming(false);
+      }
+    },
+    POLL_MS,
+    job !== null,
+  );
 
   function persist(next: SlideDesign, success?: string) {
     const previous = design;
@@ -101,32 +162,27 @@ export function SlideDesignPanel({
       });
       if (!ok) return;
     }
-    stopRef.current = false;
-    const slides: DesignedSlide[] = Array.from({ length: count }, () => ORIGINAL_SLIDE);
-    let done = 0;
-    setProgress({ done, total: count });
-    setArriving(Array.from({ length: count }, () => null));
-    for (const pages of designBatches(count)) {
-      if (stopRef.current) break;
-      const result = await designSlidesBatchAction(sessionId, { pages });
+    startTransition(async () => {
+      const result = await startSlideDesignJobAction(sessionId, { theme, iconStyle, artStyle });
       if (!result.ok) {
         toast.error(result.error);
-        setProgress(null);
-        setArriving(null);
         return;
       }
-      pages.forEach((page, i) => (slides[page - 1] = result.data.slides[i] ?? ORIGINAL_SLIDE));
-      done += pages.length;
-      setProgress({ done, total: count });
-      setArriving([...slides.map((slide, i) => (i < done ? slide : null))]);
-    }
-    setProgress(null);
-    setArriving(null);
-    if (stopRef.current) {
-      toast(t("stopped"));
-      return;
-    }
-    persist({ version: 1, batch, theme, iconStyle, artStyle, enabled: true, slides }, t("created"));
+      if (result.data.job) watched.current.add(result.data.job.token);
+      setDesign(result.data);
+    });
+  }
+
+  function stop() {
+    startTransition(async () => {
+      const result = await stopSlideDesignJobAction(sessionId);
+      if (!result.ok) {
+        toast.error(result.error);
+        return;
+      }
+      adopt(result.data);
+      finished(result.data);
+    });
   }
 
   async function regenerate(index: number) {
@@ -293,35 +349,39 @@ export function SlideDesignPanel({
     </fieldset>
   );
 
-  const progressBar = progress ? (
+  const progressBar = job ? (
     <div className="flex flex-col gap-2" aria-live="polite">
       <div className="flex items-center justify-between gap-3 text-sm">
-        <span>{t("generating", { done: Math.min(progress.done + 1, progress.total), total: progress.total })}</span>
-        <Button variant="ghost" size="sm" onClick={() => (stopRef.current = true)}>
+        <span>{resuming ? t("resuming") : t("generating", { done: Math.min(job.done + 1, job.total), total: job.total })}</span>
+        <Button variant="ghost" size="sm" disabled={pending} onClick={stop}>
           {t("stop")}
         </Button>
       </div>
-      <Progress value={(progress.done / progress.total) * 100} />
-      {arriving ? (
-        <ol className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-hidden>
-          {arriving.map((slide, index) => (
+      <Progress value={(job.done / job.total) * 100} />
+      <p className="text-xs text-muted-foreground">{t("backgroundHint")}</p>
+      <ol className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-hidden>
+        {Array.from({ length: job.total }, (_, index) => {
+          const slide = job.slides[index];
+          return (
             <li key={index} className="overflow-hidden rounded-lg border">
               {slide ? (
                 // Chegou da IA: entra com mola no lugar do esqueleto.
                 <m.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={SPRING.soft}>
-                  <DesignedSlideView slide={slide} design={look} originalUrl={slideUrls[index]} alt="" />
+                  <DesignedSlideView slide={slide} design={jobLook} originalUrl={slideUrls[index]} alt="" />
                 </m.div>
               ) : (
                 <Skeleton className="aspect-video w-full rounded-none" />
               )}
             </li>
-          ))}
-        </ol>
-      ) : null}
+          );
+        })}
+      </ol>
     </div>
   ) : null;
 
-  if (!design) {
+  // Primeira geração ainda sem nada desenhado: a tela de começo, com o andamento no lugar do botão.
+  const firstRun = design !== null && job !== null && design.slides.every((slide) => slide.layout === "original") && !design.enabled;
+  if (!design || firstRun) {
     return (
       <section className="flex flex-col gap-4 rounded-xl border bg-card p-5 text-card-foreground max-md:p-4" aria-labelledby="slide-design-title">
         {confirmDialog}
@@ -400,7 +460,7 @@ export function SlideDesignPanel({
       {progressBar}
 
       {/* Gerando de novo: a grade de cima (que vai se preenchendo) substitui esta até o fim. */}
-      <ol className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", arriving && "hidden")}>
+      <ol className={cn("grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4", job && "hidden")}>
         {design.slides.map((slide, index) => {
           const isOriginal = slide.layout === "original";
           const alt = t("slideAlt", { number: index + 1, text: slideTexts(slide).join(". ") || tSlides("slideAlt", { number: index + 1 }) });

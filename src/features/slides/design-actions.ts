@@ -1,52 +1,60 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
 import { getOwnedSession } from "@/lib/data/sessions";
-import { slidePaths, SLIDES_BUCKET } from "@/lib/data/slides";
-import { designSlides, getAIProvider, getReviewProvider, getVisionProvider } from "@/lib/ai";
-import type { AIImage } from "@/lib/ai/types";
-import { DESIGN_BATCH_SIZE, pageTextsSchema, slideDesignSchema, type DesignedSlide } from "@/lib/domain/slide-design";
+import { isSlideDesignConfigured } from "@/lib/ai";
+import {
+  currentDesign,
+  DESIGN_BATCH_SIZE,
+  finishDesignJob,
+  isDesignJobStale,
+  SLIDE_THEMES,
+  slideDesignSchema,
+  startDesignJob,
+  type DesignedSlide,
+  type SlideDesign,
+} from "@/lib/domain/slide-design";
+import { SLIDE_ART_STYLES } from "@/lib/domain/slide-art";
+import { SLIDE_ICON_STYLES } from "@/lib/domain/slide-icons";
 import { allowDesignPages } from "@/lib/domain/design-limit";
 import { isEditable } from "@/lib/domain/session";
-import { localeOrDefault } from "@/lib/domain/locale";
 import { MAX_SLIDES } from "@/lib/domain/deck";
 import { fail, isUuid, ok, type ActionResult } from "@/lib/action-result";
+import { DesignError, designPages, runDesignJob } from "./design-core";
 
-// "Criar versão bonita": o navegador pede os lotes um a um (progresso na tela e nenhuma requisição longa),
-// guarda o resultado e salva o deck inteiro no fim. As imagens saem do Storage aqui no servidor.
+// "Criar versão bonita": a geração do deck inteiro roda no servidor depois da resposta (`after`), gravando
+// cada lote no banco; a tela só acompanha. "Gerar de novo" um slide continua sendo um pedido direto.
 
 function revalidateSession(sessionId: string) {
   revalidatePath(`/dashboard/sessions/${sessionId}`, "layout");
 }
 
-// Lotes em andamento e páginas pedidas por speaker, em memória (como o limite de "Gerar com IA").
+// Páginas pedidas e pedidos diretos em andamento por speaker, em memória (como o limite de "Gerar com IA").
 const usage = new Map<string, number[]>();
 const running = new Set<string>();
+
+function allowPages(speaker: string, pages: number): boolean {
+  const verdict = allowDesignPages(usage.get(speaker) ?? [], pages, Date.now());
+  if (verdict.allowed) usage.set(speaker, verdict.history);
+  return verdict.allowed;
+}
 
 const batchSchema = z.object({
   pages: z.array(z.number().int().min(1).max(MAX_SLIDES)).min(1).max(DESIGN_BATCH_SIZE),
 });
 
-// O modelo lê bem a 1280 px; o slide guardado (1920 px) passaria do limite de tamanho do provedor
-// (o Groq recusa requisições com imagens acima de ~4 MB em base64).
-const AI_IMAGE_WIDTH = 1280;
+const jobOptionsSchema = z.object({
+  theme: z.enum(SLIDE_THEMES),
+  iconStyle: z.enum(SLIDE_ICON_STYLES),
+  artStyle: z.enum(SLIDE_ART_STYLES),
+});
 
-async function toImage(blob: Blob): Promise<AIImage | null> {
-  const bytes = Buffer.from(await blob.arrayBuffer());
-  if (bytes.length === 0) return null;
-  try {
-    const { default: sharp } = await import("sharp");
-    const jpeg = await sharp(bytes).resize({ width: AI_IMAGE_WIDTH, withoutEnlargement: true }).jpeg({ quality: 72 }).toBuffer();
-    return { mediaType: "image/jpeg", base64: jpeg.toString("base64") };
-  } catch {
-    return null;
-  }
-}
-
-/** Desenha um lote de páginas (até 3). Não grava nada: o navegador junta os lotes e salva no fim. */
+/** Desenha um lote de páginas (até 3), usado em "Gerar de novo". Não grava nada. */
 export async function designSlidesBatchAction(
   sessionId: string,
   raw: unknown,
@@ -55,11 +63,7 @@ export async function designSlidesBatchAction(
   if (!isUuid(sessionId)) return fail(tSession("invalidSession"));
   const parsed = batchSchema.safeParse(raw);
   if (!parsed.success) return fail(t("errors.invalidPages"));
-
-  // Rascunho no provedor principal; revisão (ou o lote inteiro, se o principal falhar) na segunda IA.
-  const text = getAIProvider();
-  const review = getReviewProvider();
-  if (!text && !review) return fail(t("errors.aiUnavailable"));
+  if (!isSlideDesignConfigured()) return fail(t("errors.aiUnavailable"));
 
   const supabase = await createClient();
   const session = await getOwnedSession(supabase, sessionId);
@@ -70,47 +74,98 @@ export async function designSlidesBatchAction(
 
   const speaker = session.speaker_id;
   if (running.has(speaker)) return fail(t("errors.busy"));
-  const now = Date.now();
-  const verdict = allowDesignPages(usage.get(speaker) ?? [], pages.length, now);
-  if (!verdict.allowed) return fail(t("errors.tooMany"));
-  usage.set(speaker, verdict.history);
+  if (!allowPages(speaker, pages.length)) return fail(t("errors.tooMany"));
 
   running.add(speaker);
   try {
-    const texts = pageTextsSchema.safeParse(session.slide_texts);
-    const pageInputs = pages.map((page) => ({ page, text: texts.success ? (texts.data[page - 1] ?? "") : "" }));
-
-    const vision = getVisionProvider();
-    const images: AIImage[] = [];
-    if (vision) {
-      const paths = slidePaths(session);
-      const bucket = supabase.storage.from(SLIDES_BUCKET);
-      for (const page of pages) {
-        const { data } = await bucket.download(paths[page - 1]!);
-        const image = data ? await toImage(data) : null;
-        if (image) images.push(image);
-      }
-    }
-    // Sem visão e sem o texto das páginas (PDF enviado antes deste recurso), não há o que ler.
-    if (images.length !== pages.length && !texts.success) return fail(t("errors.needsResend"));
-
-    const locale = localeOrDefault(session.locale);
-    if (vision && images.length === pages.length) {
-      // Com visão, uma página por chamada: cada imagem pesa no limite de tokens por minuto do provedor.
-      const slides: DesignedSlide[] = [];
-      for (const [i, page] of pageInputs.entries()) {
-        slides.push(...(await designSlides({ pages: [page], images: [images[i]!], locale }, { vision, text, review })));
-      }
-      return ok({ slides });
-    }
-    const slides = await designSlides({ pages: pageInputs, images: [], locale }, { vision: null, text, review });
-    return ok({ slides });
+    return ok({ slides: await designPages(supabase, session, pages) });
   } catch (error) {
+    if (error instanceof DesignError) return fail(t(`errors.${error.code}`));
     console.error("[design-slides]", error instanceof Error ? error.message : error);
     return fail(t("errors.aiFailed"));
   } finally {
     running.delete(speaker);
   }
+}
+
+/** Começa a gerar o deck inteiro no servidor. O desenho atual segue valendo até a geração terminar. */
+export async function startSlideDesignJobAction(sessionId: string, raw: unknown): Promise<ActionResult<SlideDesign>> {
+  const [t, tSession] = await Promise.all([getTranslations("session.slides.design"), getTranslations("session.errors")]);
+  if (!isUuid(sessionId)) return fail(tSession("invalidSession"));
+  const parsed = jobOptionsSchema.safeParse(raw);
+  if (!parsed.success) return fail(t("errors.invalidDesign"));
+  if (!isSlideDesignConfigured()) return fail(t("errors.aiUnavailable"));
+
+  const supabase = await createClient();
+  const session = await getOwnedSession(supabase, sessionId);
+  if (!session) return fail(tSession("sessionNotFound"));
+  if (!isEditable(session.status)) return fail(tSession("sessionEnded"));
+  if (!session.slides_batch || session.slide_count === 0) return fail(t("errors.invalidPages"));
+
+  const current = currentDesign(session.slide_design, session);
+  if (current?.job && !isDesignJobStale(current.job, new Date())) return fail(t("errors.busy"));
+  if (!allowPages(session.speaker_id, session.slide_count)) return fail(t("errors.tooMany"));
+
+  const token = randomUUID();
+  const design = startDesignJob(
+    current,
+    { batch: session.slides_batch, count: session.slide_count },
+    parsed.data,
+    token,
+    new Date(),
+  );
+  const { error } = await supabase.from("sessions").update({ slide_design: design }).eq("id", sessionId);
+  if (error) return fail(t("errors.saveFailed"));
+  after(() => runDesignJob(supabase, sessionId, token));
+  return ok(design);
+}
+
+/** Retoma uma geração parada (a função anterior acabou o tempo ou caiu), de onde ela parou. */
+export async function resumeSlideDesignJobAction(sessionId: string): Promise<ActionResult<SlideDesign | null>> {
+  const [t, tSession] = await Promise.all([getTranslations("session.slides.design"), getTranslations("session.errors")]);
+  if (!isUuid(sessionId)) return fail(tSession("invalidSession"));
+  const supabase = await createClient();
+  const session = await getOwnedSession(supabase, sessionId);
+  if (!session) return fail(tSession("sessionNotFound"));
+  if (!isEditable(session.status)) return fail(tSession("sessionEnded"));
+  const design = currentDesign(session.slide_design, session);
+  if (!design?.job) return ok(design);
+  if (!isDesignJobStale(design.job, new Date())) return ok(design);
+
+  const job = design.job;
+  const next: SlideDesign = { ...design, job: { ...job, heartbeat: new Date().toISOString() } };
+  const { data, error } = await supabase
+    .from("sessions")
+    .update({ slide_design: next })
+    .eq("id", sessionId)
+    .eq("slide_design->job->>token", job.token)
+    .eq("slide_design->job->>heartbeat", job.heartbeat)
+    .select("id");
+  if (error) return fail(t("errors.saveFailed"));
+  // Outra aba retomou primeiro: só acompanha.
+  if ((data?.length ?? 0) > 0) after(() => runDesignJob(supabase, sessionId, job.token));
+  return ok(next);
+}
+
+/** Para a geração: o que já foi desenhado fica (e entra no lugar dos slides anteriores). */
+export async function stopSlideDesignJobAction(sessionId: string): Promise<ActionResult<SlideDesign | null>> {
+  const [t, tSession] = await Promise.all([getTranslations("session.slides.design"), getTranslations("session.errors")]);
+  if (!isUuid(sessionId)) return fail(tSession("invalidSession"));
+  const supabase = await createClient();
+  const session = await getOwnedSession(supabase, sessionId);
+  if (!session) return fail(tSession("sessionNotFound"));
+  if (!isEditable(session.status)) return fail(tSession("sessionEnded"));
+  const design = currentDesign(session.slide_design, session);
+  if (!design?.job) return ok(design);
+  const next = finishDesignJob(design, "stopped");
+  const { error } = await supabase
+    .from("sessions")
+    .update({ slide_design: next })
+    .eq("id", sessionId)
+    .eq("slide_design->job->>token", design.job.token);
+  if (error) return fail(t("errors.saveFailed"));
+  revalidateSession(sessionId);
+  return ok(next);
 }
 
 /** Salva a versão desenhada inteira (tema, ligado/desligado e um slide por página do deck atual). */
@@ -127,8 +182,11 @@ export async function saveSlideDesignAction(sessionId: string, raw: unknown): Pr
   if (parsed.data.batch !== session.slides_batch || parsed.data.slides.length !== session.slide_count) {
     return fail(t("errors.outdated"));
   }
+  // Durante a geração, o servidor é quem grava o desenho.
+  if (currentDesign(session.slide_design, session)?.job) return fail(t("errors.busy"));
+  const design: SlideDesign = { ...parsed.data, job: undefined };
 
-  const { error } = await supabase.from("sessions").update({ slide_design: parsed.data }).eq("id", sessionId);
+  const { error } = await supabase.from("sessions").update({ slide_design: design }).eq("id", sessionId);
   if (error) return fail(t("errors.saveFailed"));
   revalidateSession(sessionId);
   return ok(null);
