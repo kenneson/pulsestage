@@ -1,0 +1,3 @@
+Personagens: Open Peeps, de Pablo Stanley (https://www.openpeeps.com), CC0. Peças do pacote react-peeps
+(https://github.com/CeamKrier/react-peeps), MIT License, Copyright (c) 2020-present Emre Çakır.
+Gerados por scripts/build-slide-peeps.mjs.

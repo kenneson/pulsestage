@@ -1,4 +1,5 @@
-import { slideArtUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
+import { slideArtUrl, slidePeepUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
+import { SLIDE_PEEPS } from "./slide-peeps.generated";
 import { cn } from "@/lib/utils";
 import { SLIDE_ART_MATERIAL } from "./slide-art-material.generated";
 
@@ -7,6 +8,10 @@ import { SLIDE_ART_MATERIAL } from "./slide-art-material.generated";
  * num círculo com a cor de ação do painel (no slide, a composição usa as cores do tema).
  */
 export function ArtThumb({ art, variant, className }: { art: SlideArt; variant: Exclude<SlideArtStyle, "none">; className?: string }) {
+  if (variant === "peeps") {
+    // eslint-disable-next-line @next/next/no-img-element -- SVG estático (traço em currentColor: preto na miniatura)
+    return <img src={slidePeepUrl(SLIDE_PEEPS[art])} alt="" aria-hidden loading="lazy" className={cn("rounded-full bg-white", className)} />;
+  }
   if (variant === "material") {
     return (
       <svg viewBox="0 0 24 24" aria-hidden className={cn("text-primary", className)}>

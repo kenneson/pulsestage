@@ -250,7 +250,11 @@
   dados em `components/slides/slide-art-material.generated.ts`) | `3d` | `flat` (Microsoft Fluent Emoji, MIT, SVG
   estáticos em `public/slide-art/{3d,flat}/`, baixados só quando aparecem) | `none`. Gerados por `npm run art:slides`
   (`scripts/build-slide-art.mjs`; mapas `scripts/slide-art.map.mjs` e `slide-art-material.map.mjs`). unDraw não
-  serve: a licença proíbe usar as ilustrações dentro de um app.
+  serve: a licença proíbe usar as ilustrações dentro de um app. `peeps` ("Pessoas"): personagem do Open Peeps (Pablo
+  Stanley, CC0; peças do `react-peeps`, MIT, devDependency) de corpo inteiro numa cena com o símbolo Material do
+  assunto; `npm run peeps:slides` (`scripts/build-slide-peeps.mjs`, mapa `scripts/slide-peeps.map.mjs`) grava
+  `public/slide-peeps/{personagem}.svg` (traço em `currentColor`, roupa em `--peep-fill`) e
+  `components/slides/slide-peeps.generated.ts`; o slide baixa o SVG uma vez e o embute com as cores do tema.
 
 - **Mentorados** (migration `20261214000000_mentorships.sql`): quem participa avulso continua sem conta; o mentorado tem
   conta (a mesma do palestrante: uma conta serve aos dois papéis). `mentorships` (palestrante, mentorado, nome, e-mail,

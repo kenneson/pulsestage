@@ -11,7 +11,8 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts",
     "db:types": "npx supabase gen types typescript --linked --schema public > src/lib/supabase/database.types.ts",
     "icons:slides": "node scripts/build-slide-icons.mjs",
-    "art:slides": "node scripts/build-slide-art.mjs"
+    "art:slides": "node scripts/build-slide-art.mjs",
+    "peeps:slides": "node scripts/build-slide-peeps.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -48,6 +49,7 @@
     "@types/react-dom": "^19.2.0",
     "eslint": "^9.0.0",
     "eslint-config-next": "^16.0.0",
+    "react-peeps": "^0.1.10",
     "tailwindcss": "^4.1.0",
     "typescript": "^5.9.0"
   }

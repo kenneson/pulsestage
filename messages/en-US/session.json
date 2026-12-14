@@ -369,6 +369,7 @@
       "artStyle": "Illustrations",
       "artStyles": {
         "material": "Material",
+        "peeps": "People",
         "3d": "3D",
         "flat": "Flat",
         "none": "No illustrations"

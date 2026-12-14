@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import * as m from "motion/react-m";
 import { Fraunces } from "next/font/google";
@@ -9,8 +9,9 @@ import { SPRING, STAGGER_S } from "@/components/motion/presets";
 import { statsLayout, type DeckDesign, type DesignedSlide, type SlidePalette } from "@/lib/domain/slide-design";
 import type { SlideIcon as SlideIconKey, SlideIconStyle } from "@/lib/domain/slide-icons";
 import { SlideIcon } from "./slide-icon";
-import { slideArtUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
+import { slideArtUrl, slidePeepUrl, type SlideArt, type SlideArtStyle } from "@/lib/domain/slide-art";
 import { SLIDE_ART_MATERIAL } from "./slide-art-material.generated";
+import { SLIDE_PEEPS } from "./slide-peeps.generated";
 
 // Slide desenhado: uma tela 16:9 cujas medidas são frações da largura (cqw), então o mesmo slide serve
 // ao telão, à sala ao vivo e às miniaturas. Só React e texto: nada de HTML vindo da IA.
@@ -417,6 +418,16 @@ function ArtFigure({
   const motionProps = animated
     ? { initial: { opacity: 0, scale: 0.85 }, animate: { opacity: 1, scale: 1 }, transition: { ...SPRING.soft, delay: 0.18 } }
     : {};
+  if (art.style === "peeps") {
+    const content = <PeepScene art={art.key} palette={palette} onAccent={onAccent} />;
+    return animated ? (
+      <m.div className={base} {...motionProps}>
+        {content}
+      </m.div>
+    ) : (
+      <div className={base}>{content}</div>
+    );
+  }
   if (art.style === "material") {
     const ink = onAccent ? palette.onAccent : palette.accent;
     const card = onAccent ? palette.onAccent : palette.background;
@@ -455,6 +466,76 @@ function ArtFigure({
     return <img src={slideArtUrl(art.style, art.key)} alt="" aria-hidden className={img} />;
   }
   return <m.img src={slideArtUrl(art.style, art.key)} alt="" aria-hidden className={img} {...motionProps} />;
+}
+
+// SVG dos personagens (arquivos estáticos nossos), lido uma vez por página e reaproveitado entre slides.
+const peepCache = new Map<string, Promise<string>>();
+function loadPeep(peep: string): Promise<string> {
+  let pending = peepCache.get(peep);
+  if (!pending) {
+    pending = fetch(slidePeepUrl(peep))
+      .then((r) => (r.ok ? r.text() : ""))
+      .catch(() => "");
+    peepCache.set(peep, pending);
+  }
+  return pending;
+}
+
+function usePeep(peep: string): string | null {
+  const [svg, setSvg] = useState<{ peep: string; markup: string } | null>(null);
+  useEffect(() => {
+    let alive = true;
+    void loadPeep(peep).then((markup) => {
+      if (alive) setSvg({ peep, markup });
+    });
+    return () => {
+      alive = false;
+    };
+  }, [peep]);
+  return svg?.peep === peep ? svg.markup : null;
+}
+
+/**
+ * Estilo "Pessoas": personagem do Open Peeps de corpo inteiro (traço na cor do texto, roupa no fundo do tema), um
+ * círculo suave atrás e um selo com o símbolo do assunto ao lado, como uma cena.
+ */
+function PeepScene({ art, palette, onAccent }: { art: SlideArt; palette: SlidePalette; onAccent: boolean }) {
+  const peep = SLIDE_PEEPS[art];
+  const markup = usePeep(peep);
+  const ink = onAccent ? palette.onAccent : palette.accent;
+  const badge = onAccent ? palette.onAccent : palette.accent;
+  const badgeIcon = onAccent ? palette.accent : palette.onAccent;
+  return (
+    <div className="relative size-full">
+      <svg viewBox="0 0 200 200" className="absolute inset-0 size-full overflow-visible" aria-hidden>
+        <circle cx="100" cy="112" r="84" fill={ink} fillOpacity={0.14} />
+        <circle cx="30" cy="160" r="8" fill={ink} fillOpacity={0.35} />
+        <circle cx="172" cy="150" r="5" fill={ink} fillOpacity={0.45} />
+      </svg>
+      {markup ? (
+        <div
+          aria-hidden
+          className="absolute inset-x-[14%] bottom-[2%] top-[4%] [&>svg]:size-full"
+          style={{ color: onAccent ? palette.foreground : palette.foreground, ["--peep-fill" as string]: onAccent ? "#ffffff" : palette.background }}
+          // SVG estático gerado em build a partir do Open Peeps (nunca texto da IA ou do usuário)
+          dangerouslySetInnerHTML={{ __html: markup }}
+        />
+      ) : null}
+      <svg viewBox="0 0 48 48" className="absolute right-[2%] top-[6%] size-[28%]" aria-hidden style={{ filter: "drop-shadow(0 4px 8px rgb(0 0 0 / 0.18))" }}>
+        <circle cx="24" cy="24" r="22" fill={badge} />
+        <svg
+          x="11"
+          y="11"
+          width="26"
+          height="26"
+          viewBox="0 0 24 24"
+          color={badgeIcon}
+          // SVG estático gerado em build a partir dos Material Symbols
+          dangerouslySetInnerHTML={{ __html: SLIDE_ART_MATERIAL[art] ?? "" }}
+        />
+      </svg>
+    </div>
+  );
 }
 
 /** Slide de conteúdo: título em cima com um traço de destaque, conteúdo embaixo. */

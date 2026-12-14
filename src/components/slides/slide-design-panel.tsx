@@ -281,7 +281,7 @@ export function SlideDesignPanel({
   const artPicker = (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">{t("artStyle")}</legend>
-      <div className="grid max-w-xl grid-cols-4 gap-2 max-sm:grid-cols-2 max-sm:gap-1.5">
+      <div className="grid max-w-2xl grid-cols-5 gap-2 max-md:grid-cols-3 max-sm:grid-cols-2 max-sm:gap-1.5">
         {SLIDE_ART_STYLES.map((id) => (
           <label
             key={id}

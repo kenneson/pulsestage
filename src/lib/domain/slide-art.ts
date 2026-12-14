@@ -20,9 +20,10 @@ export const slideArtSchema = z.enum(SLIDE_ART);
 
 /**
  * Estilo das ilustrações no deck: Material (símbolo do Google numa composição com as cores do tema; padrão),
+ * pessoas (Open Peeps, CC0, desenhadas à mão e pintadas com as cores do tema, com o símbolo do assunto ao lado),
  * 3D (Fluent, com volume e luz), plano (Fluent) ou nenhuma.
  */
-export const SLIDE_ART_STYLES = ["material", "3d", "flat", "none"] as const;
+export const SLIDE_ART_STYLES = ["material", "peeps", "3d", "flat", "none"] as const;
 export type SlideArtStyle = (typeof SLIDE_ART_STYLES)[number];
 
 export function isSlideArt(value: unknown): value is SlideArt {
@@ -34,6 +35,11 @@ export function toSlideArt(value: unknown): SlideArt | undefined {
   if (typeof value !== "string") return undefined;
   const key = value.trim().toLowerCase().replace(/[\s_]+/g, "-");
   return isSlideArt(key) ? key : undefined;
+}
+
+/** Personagem do estilo "Pessoas" (arquivo em public/slide-peeps/, gerado por `npm run peeps:slides`). */
+export function slidePeepUrl(peep: string): string {
+  return `/slide-peeps/${peep}.svg`;
 }
 
 /** Caminho público do SVG (arquivo estático, baixado só quando a ilustração aparece). */
