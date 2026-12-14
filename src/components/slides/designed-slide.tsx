@@ -1,5 +1,7 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
+
 import * as m from "motion/react-m";
 import { Fraunces } from "next/font/google";
 import { cn } from "@/lib/utils";
@@ -55,6 +57,49 @@ function Reveal({
 
 const TITLE = "font-display font-extrabold leading-[1.04] tracking-[-0.02em] text-balance";
 
+// Título encolhe com o tamanho do texto (um título de 90 caracteres não cabe no tamanho de um de 20).
+function coverTitleSize(title: string): string {
+  return title.length > 60 ? "text-[4.4cqw]" : title.length > 35 ? "text-[5.2cqw]" : "text-[6cqw]";
+}
+function sectionTitleSize(title: string): string {
+  return title.length > 60 ? "text-[4.2cqw]" : title.length > 35 ? "text-[4.8cqw]" : "text-[5.4cqw]";
+}
+function frameTitleSize(title: string): string {
+  return title.length > 60 ? "text-[3.2cqw]" : title.length > 40 ? "text-[3.7cqw]" : "text-[4.2cqw]";
+}
+
+/**
+ * Encaixe: se o conteúdo passar da borda do slide (texto longo, muitos itens), reduz tudo junto (CSS `zoom`) em
+ * passos de 6% até caber, no mínimo 55%. Os layouts transbordam só para baixo (`justify-*-safe`), então a altura
+ * rolável mede o excesso. Refaz quando as fontes terminam de carregar (a métrica muda).
+ */
+function useFitZoom(deps: readonly unknown[]) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const fit = () => {
+      let zoom = 1;
+      box.style.zoom = "1";
+      // Folga de 1,5% da altura: a entrada animada desloca os itens um pouco para baixo no começo.
+      const slack = box.clientHeight * 0.015;
+      const overflows = () => box.scrollHeight > box.clientHeight + slack || box.scrollWidth > box.clientWidth + 1;
+      while (overflows() && zoom > 0.55) {
+        zoom = Math.round((zoom - 0.06) * 100) / 100;
+        box.style.zoom = String(zoom);
+      }
+    };
+    fit();
+    let alive = true;
+    void document.fonts?.ready.then(() => alive && fit());
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- o encaixe depende só do conteúdo e do estilo do slide
+  }, deps);
+  return ref;
+}
+
 function Title({ serif, className, children }: { serif: boolean; className?: string; children: React.ReactNode }) {
   return <h2 className={cn(TITLE, serif && "font-[family-name:var(--font-slide-serif)] font-semibold tracking-[-0.01em]", className)}>{children}</h2>;
 }
@@ -96,10 +141,10 @@ function Body({
       return palette.boldCover ? (
         // Assinatura "placa": campo na cor de destaque com a borda embutida.
         <div className="absolute inset-0 bg-[var(--s-accent)] p-[1.6cqw] text-[var(--s-on-accent)]">
-          <div className="relative flex h-full flex-col justify-end gap-[1.6cqw] rounded-[1.4cqw] border-[0.32cqw] border-[var(--s-on-accent)] px-[5cqw] py-[4.5cqw]">
+          <div className="relative flex h-full flex-col justify-end-safe gap-[1.6cqw] rounded-[1.4cqw] border-[0.32cqw] border-[var(--s-on-accent)] px-[5cqw] py-[4.5cqw]">
             {art ? <ArtFigure art={art} palette={palette} onAccent animated={animated} className="right-[4cqw] top-[42%] size-[28cqw]" /> : null}
             <Reveal animated={animated}>
-              <Title serif={serif} className={cn("text-[6cqw]", art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
+              <Title serif={serif} className={cn(coverTitleSize(slide.title), art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
             </Reveal>
             {slide.subtitle ? (
               <Reveal animated={animated} index={1}>
@@ -115,13 +160,13 @@ function Body({
         </div>
       ) : (
         <div
-          className="absolute inset-0 flex flex-col justify-end gap-[1.6cqw] px-[6.5cqw] py-[6cqw]"
+          className="absolute inset-0 flex flex-col justify-end-safe gap-[1.6cqw] px-[6.5cqw] py-[6cqw]"
           style={{ background: `radial-gradient(90% 120% at 0% 0%, color-mix(in srgb, ${palette.glow} 22%, ${palette.background}) 0%, ${palette.background} 60%)` }}
         >
           {art ? <ArtFigure art={art} palette={palette} animated={animated} className="right-[7cqw] top-1/2 size-[30cqw]" /> : null}
           <Reveal animated={animated}>
             <span aria-hidden className="mb-[2.4cqw] block h-[0.5cqw] w-[9cqw] rounded-full bg-[var(--s-accent)]" />
-            <Title serif={serif} className={cn("text-[6cqw]", art ? "max-w-[56%]" : "max-w-[82%]")}>{slide.title}</Title>
+            <Title serif={serif} className={cn(coverTitleSize(slide.title), art ? "max-w-[56%]" : "max-w-[82%]")}>{slide.title}</Title>
           </Reveal>
           {slide.subtitle ? (
             <Reveal animated={animated} index={1}>
@@ -140,7 +185,7 @@ function Body({
       return (
         <div
           className={cn(
-            "absolute inset-0 flex flex-col justify-center gap-[2cqw] px-[6.5cqw]",
+            "absolute inset-0 flex flex-col justify-center-safe gap-[2cqw] px-[6.5cqw] py-[5cqw]",
             palette.boldCover && "bg-[var(--s-accent)] text-[var(--s-on-accent)]",
           )}
         >
@@ -165,7 +210,7 @@ function Body({
             />
           </Reveal>
           <Reveal animated={animated} index={1}>
-            <Title serif={serif} className={cn("text-[5.4cqw]", art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
+            <Title serif={serif} className={cn(sectionTitleSize(slide.title), art ? "max-w-[58%]" : "max-w-[80%]")}>{slide.title}</Title>
           </Reveal>
           {slide.subtitle ? (
             <Reveal animated={animated} index={2}>
@@ -206,7 +251,7 @@ function Body({
 
     case "statement":
       return (
-        <div className="absolute inset-0 flex flex-col justify-center gap-[2.4cqw] px-[8cqw]">
+        <div className="absolute inset-0 flex flex-col justify-center-safe gap-[2.4cqw] px-[8cqw] py-[5cqw]">
           {art ? <ArtFigure art={art} palette={palette} animated={animated} className="right-[7cqw] top-1/2 size-[24cqw]" /> : null}
           <Reveal animated={animated}>
             <span aria-hidden className="block font-display text-[9cqw] font-extrabold leading-[0.6] text-[var(--s-accent)]">
@@ -430,16 +475,16 @@ function Frame({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("absolute inset-0 flex flex-col gap-[3cqw] px-[6.5cqw] py-[5cqw]", center && "justify-center")}>
+    <div className={cn("absolute inset-0 flex flex-col gap-[3cqw] px-[6.5cqw] py-[5cqw]", center && "justify-center-safe")}>
       {art}
       {title ? (
         <Reveal animated={animated}>
-          <Title serif={serif} className="max-w-[90%] text-[4.2cqw]">{title}</Title>
+          <Title serif={serif} className={cn("max-w-[90%]", frameTitleSize(title))}>{title}</Title>
           <span aria-hidden className="mt-[1.6cqw] block h-[0.4cqw] w-[7cqw] rounded-full bg-[var(--s-accent)]" />
         </Reveal>
       ) : null}
       {/* O conteúdo ocupa o meio do espaço que sobra (um pouco acima do centro), sem deixar o rodapé vazio. */}
-      <div className={cn("flex min-h-0 flex-col", !center && "flex-1 justify-center pb-[3cqw]")}>{children}</div>
+      <div className={cn("flex flex-col", !center && "flex-1 justify-center-safe pb-[3cqw]")}>{children}</div>
     </div>
   );
 }
@@ -461,6 +506,7 @@ export function DesignedSlideView({
   className?: string;
 }) {
   const { palette, serif } = design;
+  const fitRef = useFitZoom([slide, serif, design.iconStyle, design.artStyle]);
   return (
     <div
       role="img"
@@ -478,7 +524,9 @@ export function DesignedSlideView({
           <img src={originalUrl} alt="" className="absolute inset-0 size-full object-contain" />
         ) : null
       ) : (
-        <Body slide={slide} palette={palette} serif={serif} animated={animated} iconStyle={design.iconStyle} artStyle={design.artStyle} />
+        <div ref={fitRef} className="absolute inset-0 overflow-hidden">
+          <Body slide={slide} palette={palette} serif={serif} animated={animated} iconStyle={design.iconStyle} artStyle={design.artStyle} />
+        </div>
       )}
     </div>
   );
