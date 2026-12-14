@@ -139,11 +139,14 @@ export async function suggestInteractions(
 }
 
 /**
- * Versão desenhada de um lote de páginas: rascunho no provedor principal (texto ou visão) e revisão na
- * segunda IA, quando configurada (AI_REVIEW_*). Regras em `runSlideDesign` (lib/ai/slides.ts).
+ * Versão desenhada de um lote de páginas. Com a IA dos slides configurada (AI_REVIEW_*, ex.: Claude), ela desenha
+ * sozinha e o provedor principal (ex.: Groq) é a reserva; com AI_SLIDES_FLOW=draft-review, o principal rascunha e
+ * ela revisa. Sem ela, só o principal. Regras em `runSlideDesign` (lib/ai/slides.ts).
  */
 export async function designSlides(input: SlideDesignInput, providers: SlideDesignProviders): Promise<DesignedSlide[]> {
-  const { slides, trace } = await runSlideDesign(input, providers);
+  // AI_SLIDES_FLOW=draft-review volta ao "principal rascunha, IA dos slides revisa"; o padrão é ela desenhar sozinha.
+  const flow = serverEnv().AI_SLIDES_FLOW?.trim() === "draft-review" ? "draft-review" : "single";
+  const { slides, trace } = await runSlideDesign(input, providers, undefined, flow);
   // Sem conteúdo dos slides no log: só o caminho que o lote seguiu.
   console.info(
     `[design-slides] rascunho: ${trace.draft}; revisado: ${trace.reviewed ? "sim" : "não"}` +

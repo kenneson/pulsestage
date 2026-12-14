@@ -225,12 +225,12 @@ export function SlideDesignPanel({
   const artPicker = (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">{t("artStyle")}</legend>
-      <div className="grid max-w-xl grid-cols-3 gap-2 max-sm:gap-1.5">
+      <div className="grid max-w-xl grid-cols-4 gap-2 max-sm:grid-cols-2 max-sm:gap-1.5">
         {SLIDE_ART_STYLES.map((id) => (
           <label
             key={id}
             className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
+              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs leading-tight transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
               artStyle === id ? "border-primary font-semibold" : "hover:border-foreground/30",
               busy && "cursor-not-allowed opacity-60",
             )}
@@ -249,7 +249,7 @@ export function SlideDesignPanel({
             ) : (
               <ArtThumb art="rocket" variant={id} className="size-6" />
             )}
-            {t(`artStyles.${id}`)}
+            <span className="min-w-0">{t(`artStyles.${id}`)}</span>
           </label>
         ))}
       </div>
@@ -265,7 +265,7 @@ export function SlideDesignPanel({
           <label
             key={id}
             className={cn(
-              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
+              "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs leading-tight transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
               iconStyle === id ? "border-primary font-semibold" : "hover:border-foreground/30",
               busy && "cursor-not-allowed opacity-60",
             )}
@@ -284,10 +284,9 @@ export function SlideDesignPanel({
             ) : (
               <span className="flex gap-1 text-primary">
                 <SlideIcon name="rocket" variant={id} className="size-5" />
-                <SlideIcon name="users" variant={id} className="size-5 max-sm:hidden" />
               </span>
             )}
-            {t(`iconStyles.${id}`)}
+            <span className="min-w-0">{t(`iconStyles.${id}`)}</span>
           </label>
         ))}
       </div>
@@ -370,7 +369,7 @@ export function SlideDesignPanel({
           </h3>
           <p className="text-sm text-muted-foreground">{t("reviewHint")}</p>
         </div>
-        <div className="flex gap-2 max-md:grid max-md:w-full max-md:grid-cols-1">
+        <div className="flex flex-wrap gap-2 max-md:grid max-md:w-full max-md:grid-cols-1">
           <Button variant="outline" disabled={busy} onClick={generateAll} className="max-md:h-11">
             <RefreshIcon /> {t("regenerateAll")}
           </Button>

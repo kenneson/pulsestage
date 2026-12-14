@@ -14,6 +14,8 @@ const schema = z.object({
   AI_REVIEW_PROVIDER: z.string().optional(),
   AI_REVIEW_API_KEY: z.string().optional(),
   AI_REVIEW_MODEL: z.string().optional(),
+  /** "draft-review": o principal rascunha e a IA dos slides revisa. Vazio: a IA dos slides desenha sozinha. */
+  AI_SLIDES_FLOW: z.string().optional(),
   // Opcional: avisa o palestrante por e-mail quando chega um convite (Resend). Sem elas, só a caixa do painel.
   RESEND_API_KEY: z.string().optional(),
   CONTACT_EMAIL_FROM: z.string().optional(),
@@ -37,6 +39,7 @@ export function serverEnv(): ServerEnv {
     AI_REVIEW_PROVIDER: process.env.AI_REVIEW_PROVIDER,
     AI_REVIEW_API_KEY: process.env.AI_REVIEW_API_KEY,
     AI_REVIEW_MODEL: process.env.AI_REVIEW_MODEL,
+    AI_SLIDES_FLOW: process.env.AI_SLIDES_FLOW,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     CONTACT_EMAIL_FROM: process.env.CONTACT_EMAIL_FROM,
   };

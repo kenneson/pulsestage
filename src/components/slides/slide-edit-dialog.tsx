@@ -253,14 +253,16 @@ export function SlideEditDialog({
             <XIcon />
           </Button>
         </div>
-        <div className="grid min-h-0 gap-6 overflow-y-auto p-6 md:grid-cols-[1fr_1.2fr] max-md:p-4">
+        {/* Duas colunas só a partir de 1024 px; abaixo, a prévia vai para cima e fica presa enquanto os campos rolam. */}
+        <div className="grid min-h-0 gap-6 overflow-y-auto p-6 lg:grid-cols-[1fr_1.2fr] max-lg:gap-4 max-md:p-4">
           <div className="flex flex-col gap-4">
             {fields}
             {artField}
           </div>
-          <div className="flex flex-col gap-2 md:sticky md:top-0 md:self-start max-md:order-first">
+          <div className="flex flex-col gap-2 lg:sticky lg:top-0 lg:self-start max-lg:sticky max-lg:-top-4 max-lg:z-10 max-lg:order-first max-lg:-mx-1 max-lg:bg-card max-lg:px-1 max-lg:pb-2 max-lg:pt-1 md:max-lg:-top-6">
             <span className="text-sm font-medium">{t("edit.preview")}</span>
-            <div className="overflow-hidden rounded-lg border">
+            {/* No tablet, a prévia presa fica menor para sobrar espaço aos campos. */}
+            <div className="overflow-hidden rounded-lg border md:max-lg:mx-auto md:max-lg:w-full md:max-lg:max-w-sm">
               {/* Na edição, a ilustração aparece mesmo com o deck em "Sem ilustrações". */}
               <DesignedSlideView
                 slide={parsed.success ? parsed.data : candidate}

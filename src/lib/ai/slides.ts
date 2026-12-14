@@ -104,7 +104,9 @@ export type SlideDesignInput = { pages: readonly SlidePageInput[]; images: reado
 
 /** O que aconteceu no lote (para o log do servidor; a tela só recebe os slides). */
 export type SlideDesignTrace = {
-  draft: "vision" | "text" | "review" | "none";
+  /** quem desenhou: "single" = a IA dos slides sozinha; "text"/"vision" = provedor principal; "review" = a IA dos
+   *  slides depois de o principal falhar */
+  draft: "single" | "vision" | "text" | "review" | "none";
   reviewed: boolean;
   /** por que a revisão não valeu (status e mensagem do provedor; nada do conteúdo dos slides) */
   reviewError?: string;
@@ -118,10 +120,17 @@ export type SlideDesignTrace = {
  * Se o rascunho falhar (limite do provedor, erro), a IA de revisão faz o lote sozinha; se a revisão falhar,
  * fica o rascunho. Só sem nenhuma IA respondendo o erro sobe para quem chamou.
  */
+/**
+ * Como as duas IAs dividem o trabalho: "single" (padrão) = a IA dos slides (AI_REVIEW_*, ex.: Claude) desenha
+ * sozinha e o provedor principal só entra se ela falhar; "draft-review" = o principal rascunha e ela revisa.
+ */
+export type SlideDesignFlow = "single" | "draft-review";
+
 export async function runSlideDesign(
   input: SlideDesignInput,
   providers: SlideDesignProviders,
   wait?: (ms: number) => Promise<unknown>,
+  flow: SlideDesignFlow = "single",
 ): Promise<{ slides: DesignedSlide[]; trace: SlideDesignTrace }> {
   const pageNumbers = input.pages.map((p) => p.page);
   // O provedor reserva o limite de saída no limite por minuto: pedir só o que um lote usa.
@@ -139,6 +148,18 @@ export async function runSlideDesign(
     const byPage = new Map(withText.map((p, i) => [p.page, designed[i] ?? ORIGINAL_SLIDE]));
     return pageNumbers.map((page) => byPage.get(page) ?? ORIGINAL_SLIDE);
   };
+
+  // Modo "single": a IA dos slides faz o lote inteiro; se falhar, o provedor principal segura.
+  if (flow === "single" && providers.review) {
+    if (withText.length === 0) return { slides: pageNumbers.map(() => ORIGINAL_SLIDE), trace: { draft: "none", reviewed: false } };
+    try {
+      return { slides: await fromText(providers.review), trace: { draft: "single", reviewed: false } };
+    } catch (error) {
+      if (!providers.text) throw error;
+      const reviewError = describeError(error);
+      return { slides: await fromText(providers.text), trace: { draft: "text", reviewed: false, reviewError } };
+    }
+  }
 
   // 1. Rascunho.
   let draft: DesignedSlide[] | null = null;
@@ -195,13 +216,16 @@ export async function runSlideDesign(
       );
       return { slides: merged, trace: { draft: source, reviewed: true } };
     } catch (error) {
-      const reviewError =
-        error instanceof AIProviderError ? `${error.status ?? "-"} ${error.message}` : error instanceof Error ? error.name : "erro";
-      return { slides: draft, trace: { draft: source, reviewed: false, reviewError } };
+      return { slides: draft, trace: { draft: source, reviewed: false, reviewError: describeError(error) } };
     }
   }
   if (draft) return { slides: draft, trace: { draft: source, reviewed: false } };
   throw draftError ?? new AIProviderError("Nenhuma IA disponível para desenhar os slides.");
+}
+
+/** Status e mensagem do provedor para o log (nada do conteúdo dos slides). */
+function describeError(error: unknown): string {
+  return error instanceof AIProviderError ? `${error.status ?? "-"} ${error.message}` : error instanceof Error ? error.name : "erro";
 }
 
 /** A revisão pediu "original" de propósito para esta página (e não é só um slide que falhou na validação)? */

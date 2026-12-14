@@ -193,7 +193,8 @@
   resto do menu, idioma, tema e sair); a barra lateral só aparece a partir de `md`. Confirmações e diálogos viram folhas
   inferiores; botões, campos e abas com 44 px de toque; sala ao vivo com "Anterior/Próxima" fixos no rodapé. PWA:
   `app/manifest.ts`, `app/icon.tsx`, `app/apple-icon.tsx`, `favicon.ico`. **Regra:** ajuste de celular só com `max-md:`/
-  `max-sm:` (ou `md:contents`/`md:hidden`); a partir de `md` nada muda. Conferência: capturas de 1440 px antes e depois,
+  `max-sm:` (ou `md:contents`/`md:hidden`); a partir de `md` nada muda. Tablet (768–1023 px) só quando a tela quebra,
+  com `md:max-lg:`/`max-lg:` (ex.: edição de slide em uma coluna); a partir de `lg` nada muda. Conferência: capturas de 1440 px antes e depois,
   comparadas pixel a pixel.
 - **Leva Mentimeter** (migration `20261020000000_menti_features.sql`, já aplicada): 12 tipos (novos: `points_100`,
   `matrix_2x2`, `pin_image`, `guess_number`, `quiz_text`, `content`). Respostas com várias chaves gravam `value.tally`, que o
@@ -227,11 +228,11 @@
   `enabled` e um slide por página: a numeração não muda, então perguntas, notas, telão e sala ao vivo seguem iguais;
   trocar o PDF apaga, reordenar e duplicar levam junto. O navegador pede lotes de 3 páginas
   (`features/slides/design-actions.ts`, limite por speaker em `lib/domain/design-limit.ts`) e salva o deck no fim.
-  Duas etapas (`runSlideDesign` em `lib/ai/slides.ts`, testada com IAs falsas em `tests/ai-slides.test.ts`):
-  rascunho no provedor principal (`AI_PROVIDER`, ex.: Groq; só texto, ou visão com `AI_VISION_MODEL`, uma página por
-  chamada) e revisão numa segunda IA (`AI_REVIEW_PROVIDER/AI_REVIEW_API_KEY/AI_REVIEW_MODEL`, ex.: Claude Haiku), que
-  confere fidelidade e melhora layout, textos, ícones e ilustrações. Principal falhou: a revisão faz o lote; revisão
-  falhou: fica o rascunho. 429 espera o `retry-after`. O resto da IA (insights, sugestões) usa só o principal. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
+  IA dos slides (`runSlideDesign` em `lib/ai/slides.ts`, testada com IAs falsas em `tests/ai-slides.test.ts`):
+  com `AI_REVIEW_PROVIDER/AI_REVIEW_API_KEY/AI_REVIEW_MODEL` (ex.: Claude Haiku), ela desenha sozinha (modo `single`,
+  padrão) e o provedor principal (`AI_PROVIDER`, ex.: Groq) é a reserva. `AI_SLIDES_FLOW=draft-review`: o principal
+  rascunha (só texto, ou visão com `AI_VISION_MODEL`) e ela revisa; principal falhou, ela faz o lote; revisão falhou,
+  fica o rascunho. Claude família 5: sem `temperature` (400), `effort: low`, limite de saída com folga. 429 espera o `retry-after`. O resto da IA (insights, sugestões) usa só o principal. Desenho em `components/slides/designed-slide.tsx` (tela 16:9 em
   `cqw`, Fraunces só no tema papel), `slide-face.tsx` (imagem ou desenho, usado no telão e na sala ao vivo),
   `slide-design-panel.tsx` (criar, revisar, tema, ícones, ligar no telão) e `slide-edit-dialog.tsx` (texto e ícones com prévia).
   **Ícones**: vocabulário de 100 chaves em `lib/domain/slide-icons.ts` (a IA só escolhe a chave; o que não existir some);
