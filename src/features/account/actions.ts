@@ -265,3 +265,15 @@ export async function deleteAccountAction(_prev: AccountFormState, formData: For
   await supabase.auth.signOut();
   redirect("/?conta=excluida");
 }
+
+/** O participante passa a apresentar também: ganha o painel de palestrante (as mentorias continuam). */
+export async function becomeSpeakerAction(): Promise<void> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+  await supabase.auth.updateUser({ data: { account: "speaker" } });
+  revalidatePath("/dashboard", "layout");
+  redirect("/dashboard/sessions/new");
+}

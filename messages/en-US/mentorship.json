@@ -140,6 +140,9 @@
     "stopConfirmDescription": "{speaker} will stop seeing your answers by name, including past ones. To resume, ask for a new invite.",
     "stopped": "You stopped sharing.",
     "endedTitle": "Ended mentorships",
-    "endedItem": "{speaker} · ended on {date}"
+    "endedItem": "{speaker} · ended on {date}",
+    "speakerTitle": "Do you present too?",
+    "speakerText": "Create your own sessions with live questions, slides and a survey. Your mentorships stay the same.",
+    "speakerButton": "I want to present too"
   }
 }

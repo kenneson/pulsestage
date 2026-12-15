@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
 import { TimeZoneInput } from "./time-zone-input";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, Input, Label } from "@/components/ui/input";
 import { Alert } from "@/components/ui/misc";
+import { cn } from "@/lib/utils";
 
 const initial: AuthFormState = {};
 
@@ -30,12 +31,13 @@ function GoogleSubmit() {
 }
 
 /** Formulário próprio: não pode ficar dentro do form de e-mail/senha. */
-function GoogleSignIn({ next }: { next?: string }) {
+function GoogleSignIn({ next, account }: { next?: string; account?: string }) {
   const t = useTranslations("auth.google");
   return (
     <>
       <form action={signInWithGoogleAction}>
         {next ? <input type="hidden" name="next" value={next} /> : null}
+        {account ? <input type="hidden" name="account" value={account} /> : null}
         <TimeZoneInput />
         <GoogleSubmit />
       </form>
@@ -93,6 +95,9 @@ export function LoginForm({ next, notice, signupHref }: { next?: string; notice?
 /** Links já com o prefixo de idioma da página (getPublicHref no servidor). */
 export function SignUpForm({ loginHref, privacyHref, next }: { loginHref: string; privacyHref: string; next?: string }) {
   const t = useTranslations("auth.signup");
+  // Convite de mentoria: a conta é de participante, sem perguntar. Senão, a pessoa escolhe.
+  const invited = next?.startsWith("/mentoria/") ?? false;
+  const [account, setAccount] = useState<"speaker" | "member">(invited ? "member" : "speaker");
   const [state, action, pending] = useActionState(signUpAction, initial);
   return (
     <Card>
@@ -105,10 +110,38 @@ export function SignUpForm({ loginHref, privacyHref, next }: { loginHref: string
           <Alert tone="success">{state.message}</Alert>
         ) : (
           <div className="grid gap-4">
-            <GoogleSignIn next={next} />
+            {invited ? null : (
+              <fieldset className="grid gap-2">
+                <legend className="mb-2 text-sm font-medium">{t("accountLegend")}</legend>
+                {(["speaker", "member"] as const).map((id) => (
+                  <label
+                    key={id}
+                    className={cn(
+                      "flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-ring/40 max-md:min-h-11",
+                      account === id ? "border-primary bg-primary/5" : "hover:border-foreground/30",
+                    )}
+                  >
+                    <input
+                      type="radio"
+                      name="account-choice"
+                      value={id}
+                      checked={account === id}
+                      onChange={() => setAccount(id)}
+                      className="mt-0.5 size-4 shrink-0 accent-primary"
+                    />
+                    <span className="flex flex-col gap-0.5">
+                      <span className="font-medium">{t(`accounts.${id}.title`)}</span>
+                      <span className="text-xs text-muted-foreground">{t(`accounts.${id}.hint`)}</span>
+                    </span>
+                  </label>
+                ))}
+              </fieldset>
+            )}
+            <GoogleSignIn next={next} account={account} />
             <form action={action} className="grid gap-4">
               <TimeZoneInput />
               {next ? <input type="hidden" name="next" value={next} /> : null}
+              <input type="hidden" name="account" value={account} />
               <Field>
                 <Label htmlFor="name">{t("name")}</Label>
                 <Input id="name" name="name" autoComplete="name" required maxLength={120} />

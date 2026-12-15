@@ -4,6 +4,7 @@ import { safeNextPath } from "@/lib/action-result";
 import { isValidTimeZone } from "@/lib/datetime";
 import { LOCALE_COOKIE, localeOrDefault } from "@/lib/domain/locale";
 import { getRequestLocale } from "@/i18n/locale.server";
+import { SIGNUP_ROLE_COOKIE } from "@/lib/domain/account-role";
 
 const NEW_ACCOUNT_MS = 10 * 60 * 1000;
 const ONE_YEAR = 60 * 60 * 24 * 365;
@@ -29,6 +30,11 @@ export async function GET(request: NextRequest) {
           .update({ locale: await getRequestLocale(), ...(tz && isValidTimeZone(tz) ? { time_zone: tz } : {}) })
           .eq("id", user.id);
         response.cookies.delete("ps_signup_tz");
+        // Participante (convite de mentoria ou escolha no cadastro): a conta nasce sem o painel de palestrante.
+        if (request.cookies.get(SIGNUP_ROLE_COOKIE)?.value === "member") {
+          await supabase.auth.updateUser({ data: { account: "member" } });
+        }
+        response.cookies.delete(SIGNUP_ROLE_COOKIE);
       } else {
         // Login: o painel segue o idioma do perfil.
         const { data: profile } = await supabase.from("profiles").select("locale").eq("id", user.id).maybeSingle();

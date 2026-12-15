@@ -9,6 +9,9 @@ import { Alert, EmptyState } from "@/components/ui/misc";
 import { Avatar } from "@/components/avatar";
 import { MenteeProgress } from "@/components/mentorships/mentee-progress";
 import { StopSharingButton } from "@/components/mentorships/stop-sharing-button";
+import { becomeSpeakerAction } from "@/features/account/actions";
+import { buttonVariants } from "@/components/ui/button";
+import { PresentationIcon } from "@/components/icons";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("mentorship");
@@ -87,6 +90,23 @@ export default async function MyProgressPage({ searchParams }: { searchParams: P
               </li>
             ))}
           </ul>
+        </section>
+      ) : null}
+
+      {/* Participante: também pode apresentar (ganha o painel de palestrante; as mentorias continuam). */}
+      {profile.role === "member" ? (
+        <section className="flex flex-wrap items-center justify-between gap-3 border-t pt-6" aria-labelledby="become-speaker">
+          <div className="max-w-xl">
+            <h2 id="become-speaker" className="font-semibold">
+              {t("progress.speakerTitle")}
+            </h2>
+            <p className="text-sm text-muted-foreground">{t("progress.speakerText")}</p>
+          </div>
+          <form action={becomeSpeakerAction}>
+            <button type="submit" className={buttonVariants({ variant: "outline", className: "max-md:h-11" })}>
+              <PresentationIcon /> {t("progress.speakerButton")}
+            </button>
+          </form>
         </section>
       ) : null}
     </div>

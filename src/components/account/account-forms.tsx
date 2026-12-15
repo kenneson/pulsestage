@@ -132,12 +132,15 @@ export function PreferencesForm({
   defaultSurveyTemplateId,
   defaultDuration,
   surveyOptions,
+  speakerFields = true,
 }: {
   locale: Locale;
   timeZone: string;
   defaultSurveyTemplateId: string;
   defaultDuration: number | null;
   surveyOptions: SurveyOption[];
+  /** Participante: sem pesquisa e duração padrão das sessões (os valores atuais vão escondidos). */
+  speakerFields?: boolean;
 }) {
   const t = useTranslations("account.preferences");
   const tCommon = useTranslations("common");
@@ -181,6 +184,8 @@ export function PreferencesForm({
           </Select>
           <p className="text-xs text-muted-foreground">{t("timeZoneHint")}</p>
         </Field>
+        {speakerFields ? (
+          <>
         <Field>
           <Label htmlFor="defaultSurveyTemplateId">{t("defaultSurvey")}</Label>
           <Select id="defaultSurveyTemplateId" name="defaultSurveyTemplateId" defaultValue={defaultSurveyTemplateId}>
@@ -208,6 +213,13 @@ export function PreferencesForm({
           <Label htmlFor="defaultDuration">{t("defaultDuration")}</Label>
           <Input id="defaultDuration" name="defaultDuration" type="number" min={1} max={1440} defaultValue={defaultDuration ?? 60} />
         </Field>
+          </>
+        ) : (
+          <>
+            <input type="hidden" name="defaultSurveyTemplateId" value={defaultSurveyTemplateId} />
+            <input type="hidden" name="defaultDuration" value={defaultDuration ?? ""} />
+          </>
+        )}
         <Field>
           <span className="text-sm font-medium leading-none">{tCommon("theme.label")}</span>
           <ThemeChoice />

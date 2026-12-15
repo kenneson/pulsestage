@@ -140,6 +140,9 @@
     "stopConfirmDescription": "{speaker} deja de ver tus respuestas por nombre, incluso las anteriores. Para volver, pide una nueva invitación.",
     "stopped": "Dejaste de compartir.",
     "endedTitle": "Mentorías finalizadas",
-    "endedItem": "{speaker} · finalizada el {date}"
+    "endedItem": "{speaker} · finalizada el {date}",
+    "speakerTitle": "¿También presentas?",
+    "speakerText": "Crea tus propias sesiones con preguntas en vivo, diapositivas y encuesta. Tus mentorías siguen igual.",
+    "speakerButton": "Quiero presentar también"
   }
 }

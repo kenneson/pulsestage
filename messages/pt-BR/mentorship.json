@@ -140,6 +140,9 @@
     "stopConfirmDescription": "{speaker} deixa de ver suas respostas pelo nome, inclusive as anteriores. Para voltar, peça um novo convite.",
     "stopped": "Você parou de compartilhar.",
     "endedTitle": "Mentorias encerradas",
-    "endedItem": "{speaker} · encerrada em {date}"
+    "endedItem": "{speaker} · encerrada em {date}",
+    "speakerTitle": "Você também apresenta?",
+    "speakerText": "Crie suas próprias sessões com perguntas ao vivo, slides e pesquisa. Suas mentorias continuam iguais.",
+    "speakerButton": "Quero apresentar também"
   }
 }

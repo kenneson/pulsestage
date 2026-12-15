@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { publicEnv } from "@/lib/env";
 import { safeNextPath } from "@/lib/action-result";
+import { accountRole, MEMBER_HOME, memberCanAccess } from "@/lib/domain/account-role";
 import type { Database } from "./database.types";
 
 const AUTH_PAGES = ["/login", "/signup"];
@@ -48,6 +49,15 @@ export async function updateSession(request: NextRequest, options: Options = {})
     url.pathname = "/login";
     url.search = "";
     url.searchParams.set("next", path);
+    return NextResponse.redirect(url);
+  }
+
+  // Participante (mentorado ou cadastro para participar): fora da própria evolução e da conta, o painel é do
+  // palestrante. Vai para "Minha evolução".
+  if (user && path.startsWith("/dashboard") && accountRole(user.user_metadata) === "member" && !memberCanAccess(path)) {
+    const url = request.nextUrl.clone();
+    url.pathname = MEMBER_HOME;
+    url.search = "";
     return NextResponse.redirect(url);
   }
 

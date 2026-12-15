@@ -269,6 +269,13 @@
   `/dashboard/minha-evolucao` (`my_mentorships()`, `my_mentee_responses()`; conta sem sessões cai ali). Regras em
   `lib/domain/mentorship.ts` (resumo por sessão e por tema, tendência, média da turma, limite já pronto para o plano
   pago). `interactions.topic` ("Tema" no editor) agrupa os acertos do quiz por assunto. Textos na área `mentorship`.
+- **Tipos de conta** (`lib/domain/account-role.ts`, sem migration): `user_metadata.account` = `member` (participante) ou
+  ausente/`speaker` (palestrante; contas antigas). Convite de mentoria (`/mentoria/...` ou `/join/...` no `next`) e
+  "Vou participar" no cadastro criam participante (Google: cookie `ps_signup_role` lido no `/auth/callback` de conta
+  nova). O proxy manda o participante de qualquer página do painel para `/dashboard/minha-evolucao` (só ela e
+  `/dashboard/conta` abrem); o layout troca a barra lateral por `MemberFrame` (barra superior simples) e a conta esconde
+  marca, pesquisa e duração padrão. "Quero apresentar também" (`becomeSpeakerAction`) vira palestrante. Não é
+  permissão no banco: o RLS continua pelo dono dos dados.
 
 ## Mapa do código
 - `src/lib/domain/` regras puras (status, interações, palavras, resultados, métricas). Sem I/O.

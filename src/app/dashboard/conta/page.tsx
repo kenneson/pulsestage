@@ -71,6 +71,8 @@ export default async function AccountPage() {
     getTranslations("account.sections"),
   ]);
   const providers = new Set((auth.user?.identities ?? []).map((i) => i.provider));
+  // Participante: sem as opções de quem apresenta (marca, pesquisa e duração padrão).
+  const member = profile.role === "member";
   const defaultSurvey = profile.defaultSurveyTemplateId ?? generalTemplateId(templates, profile.locale) ?? "";
 
   return (
@@ -85,7 +87,7 @@ export default async function AccountPage() {
         aria-label={t("page.navLabel")}
         className="flex flex-wrap gap-1 border-b max-md:-mx-4 max-md:flex-nowrap max-md:gap-0 max-md:overflow-x-auto max-md:px-2 max-md:[scrollbar-width:none]"
       >
-        {SECTIONS.map((s) => (
+        {SECTIONS.filter((s) => member === false || s.id !== "marca").map((s) => (
           <a
             key={s.id}
             href={`#${s.id}`}
@@ -107,6 +109,7 @@ export default async function AccountPage() {
           timeZone={profile.timeZone}
           defaultSurveyTemplateId={defaultSurvey}
           defaultDuration={profile.defaultDurationMinutes}
+          speakerFields={!member}
           surveyOptions={templates.map((x) => ({
             id: x.id,
             name: x.name,
@@ -116,9 +119,11 @@ export default async function AccountPage() {
         />
       </Section>
 
-      <Section id="marca" title={tSections("brand")} description={tSections("brandDescription")}>
-        <BrandForm logoPath={brand.data?.brand_logo_path ?? null} color={brand.data?.brand_color ?? null} />
-      </Section>
+      {member ? null : (
+        <Section id="marca" title={tSections("brand")} description={tSections("brandDescription")}>
+          <BrandForm logoPath={brand.data?.brand_logo_path ?? null} color={brand.data?.brand_color ?? null} />
+        </Section>
+      )}
 
       <Section id="seguranca" title={tSections("security")}>
         <ul className="divide-y rounded-md border">

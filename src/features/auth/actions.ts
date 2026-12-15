@@ -9,6 +9,7 @@ import { publicEnv } from "@/lib/env";
 import { formValues, safeNextPath } from "@/lib/action-result";
 import { isValidTimeZone } from "@/lib/datetime";
 import { localeOrDefault } from "@/lib/domain/locale";
+import { MEMBER_HOME, SIGNUP_ROLE_COOKIE, signupRole } from "@/lib/domain/account-role";
 import { getRequestLocale } from "@/i18n/locale.server";
 import { setLocaleCookie } from "@/i18n/cookie";
 import { getMessageTranslator } from "@/i18n/server";
@@ -63,7 +64,10 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
   const parsed = signUpSchema.safeParse(formValues(formData, ["name", "email", "password"] as const));
   if (!parsed.success) return { error: tr.issue(parsed.error) };
   // Para onde volta depois de confirmar o e-mail (ex.: o convite de mentoria).
-  const next = safeNextPath(formValues(formData, ["next"] as const).next);
+  const extra = formValues(formData, ["next", "account"] as const);
+  const next = safeNextPath(extra.next);
+  // Palestrante (painel completo) ou participante (só a própria evolução); convite de mentoria é sempre participante.
+  const account = signupRole(extra.account, extra.next);
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -71,14 +75,14 @@ export async function signUpAction(_prev: AuthFormState, formData: FormData): Pr
     password: parsed.data.password,
     options: {
       // Idioma e fuso do navegador vão para o perfil (trigger handle_new_user).
-      data: { name: parsed.data.name, locale: await getRequestLocale(), time_zone: browserTimeZone(formData) },
+      data: { name: parsed.data.name, locale: await getRequestLocale(), time_zone: browserTimeZone(formData), account },
       emailRedirectTo: `${publicEnv.appUrl}/auth/callback?next=${encodeURIComponent(next)}`,
     },
   });
   if (error) return { error: tr.message(authErrorKey(error.message)) };
   if (!data.session) return { message: (await getTranslations("auth.signup"))("checkEmail") };
 
-  redirect(next);
+  redirect(account === "member" && next === "/dashboard" ? MEMBER_HOME : next);
 }
 
 export async function signInAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -96,7 +100,12 @@ export async function signInAction(_prev: AuthFormState, formData: FormData): Pr
 }
 
 export async function signInWithGoogleAction(formData: FormData): Promise<void> {
-  const next = safeNextPath(formValues(formData, ["next"] as const).next);
+  const raw = formValues(formData, ["next", "account"] as const);
+  const next = safeNextPath(raw.next);
+  // Conta nova pelo Google: o retorno grava o tipo escolhido (participante por convite ou por escolha).
+  if (signupRole(raw.account, raw.next) === "member") {
+    (await cookies()).set(SIGNUP_ROLE_COOKIE, "member", { path: "/", maxAge: 600, sameSite: "lax", httpOnly: true });
+  }
   // Origem real da requisição (localhost, preview ou produção). O Supabase só aceita
   // redirectTo que esteja nas Redirect URLs do projeto.
   const origin = (await headers()).get("origin") ?? publicEnv.appUrl;
