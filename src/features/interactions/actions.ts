@@ -10,7 +10,7 @@ import { interactionInputSchema, type ParsedInteractionInput } from "@/lib/domai
 import { insertAfterItem, MAX_SLIDES } from "@/lib/domain/deck";
 import { isEditable } from "@/lib/domain/session";
 import { createInteraction, deleteInteraction, foreignImage, updateInteraction } from "./core";
-import { getAIProvider, suggestInteractions } from "@/lib/ai";
+import { getAIProvider, getReviewProvider, suggestInteractions } from "@/lib/ai";
 import { localeOrDefault } from "@/lib/domain/locale";
 import { pruneOldest } from "@/lib/domain/rate-limit";
 import { fail, isUuid, ok, type ActionResult } from "@/lib/action-result";
@@ -88,6 +88,8 @@ export async function suggestInteractionsAction(
         avoid: avoid.data,
       },
       localeOrDefault(session.locale),
+      // Se o provedor principal falhar (cota, modelo aposentado, JSON inválido), a IA dos slides (ex.: Claude) tenta.
+      getReviewProvider(),
     );
     return ok({ suggestions });
   } catch {

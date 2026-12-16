@@ -7,7 +7,7 @@ import { parseInsightOutput } from "./json";
 import { buildUserPrompt, SYSTEM_PROMPT } from "./prompt";
 import { buildQuestionsPrompt, parseQuestionSuggestions, QUESTIONS_SYSTEM_PROMPT, type QuestionsInput } from "./questions";
 import type { InsightOutput } from "./schema";
-import type { AIProvider, InsightInput } from "./types";
+import { AIProviderError, type AIProvider, type InsightInput } from "./types";
 import { runSlideDesign, type SlideDesignInput, type SlideDesignProviders } from "./slides";
 import type { DesignedSlide } from "@/lib/domain/slide-design";
 import type { ParsedInteractionInput } from "@/lib/domain/interactions";
@@ -132,10 +132,32 @@ export async function suggestInteractions(
   provider: AIProvider,
   input: QuestionsInput,
   locale: Locale = "pt-BR",
+  fallback: AIProvider | null = null,
 ): Promise<ParsedInteractionInput[]> {
   // Temperatura mais alta: "Gerar outras sugestões" precisa de variedade. Perguntas no idioma da sessão.
-  const raw = await provider.complete(QUESTIONS_SYSTEM_PROMPT, buildQuestionsPrompt(input, locale), { temperature: 0.8 });
-  return parseQuestionSuggestions(raw, [...input.existing, ...input.avoid]);
+  const ask = async (p: AIProvider) =>
+    parseQuestionSuggestions(
+      await p.complete(QUESTIONS_SYSTEM_PROMPT, buildQuestionsPrompt(input, locale), { temperature: 0.8 }),
+      [...input.existing, ...input.avoid],
+    );
+  try {
+    return await ask(provider);
+  } catch (error) {
+    // Só o motivo no log (provedor, modelo e erro), nunca o título ou a descrição da sessão.
+    console.error(`[suggest] ${provider.name}/${provider.model} falhou: ${errorReason(error)}`);
+    if (!fallback) throw error;
+    try {
+      return await ask(fallback);
+    } catch (second) {
+      console.error(`[suggest] reserva ${fallback.name}/${fallback.model} falhou: ${errorReason(second)}`);
+      throw second;
+    }
+  }
+}
+
+function errorReason(error: unknown): string {
+  if (error instanceof AIProviderError) return `${error.status ?? "-"} ${error.message}`.slice(0, 300);
+  return error instanceof Error ? error.message.slice(0, 300) : "erro desconhecido";
 }
 
 /**
